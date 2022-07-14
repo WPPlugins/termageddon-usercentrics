@@ -1,0 +1,292 @@
+<?php
+/**
+ * The admin-specific functionality of the plugin.
+ *
+ * @link       https://termageddon.com
+ * @since      1.0.0
+ *
+ * @package    Termageddon_Usercentrics
+ * @subpackage Termageddon_Usercentrics/admin
+ */
+
+/**
+ * The admin-specific functionality of the plugin.
+ *
+ * Defines the plugin name, version, and two examples hooks for how to
+ * enqueue the admin-specific stylesheet and JavaScript.
+ *
+ * @package    Termageddon_Usercentrics
+ * @subpackage Termageddon_Usercentrics/admin
+ * @author     Termageddon <support@termageddon.com>
+ */
+class Termageddon_Usercentrics_Admin {
+
+	/**
+	 * The ID of this plugin.
+	 *
+	 * @since    1.0.0
+	 * @access   private
+	 * @var      string    $plugin_name    The ID of this plugin.
+	 */
+	private $plugin_name;
+
+	/**
+	 * The version of this plugin.
+	 *
+	 * @since    1.0.0
+	 * @access   private
+	 * @var      string    $version    The current version of this plugin.
+	 */
+	private $version;
+
+	/**
+	 * Initialize the class and set its properties.
+	 *
+	 * @since    1.0.0
+	 * @param      string $plugin_name       The name of this plugin.
+	 * @param      string $version    The version of this plugin.
+	 */
+	public function __construct( $plugin_name, $version ) {
+
+		$this->plugin_name = $plugin_name;
+		$this->version     = $version;
+
+	}
+
+	/**
+	 * Register the stylesheets for the admin area.
+	 *
+	 * @since    1.0.0
+	 */
+	public function enqueue_styles() {
+
+		// Load CSS styles for admin use only.
+		wp_enqueue_style( $this->plugin_name, plugin_dir_url( __FILE__ ) . 'css/termageddon-usercentrics-admin.css', array(), $this->version, 'all' );
+
+	}
+
+		/**
+		 * Add in options page compatibility
+		 *
+		 * @return void
+		 */
+	public function admin_page_config() {
+		add_management_page(
+			'Termageddon + Usercentrics', // Page Title.
+			'Termageddon + Usercentrics', // Menu link text.
+			'manage_options', // Capability to access the page.
+			'termageddon-usercentrics', // Page URL slug.
+			array( &$this, 'admin_page_content' ), // Callback function /w content.
+			'dashicons-star-half', // Menu icon.
+			5 // Priority.
+		);
+
+	}
+
+		/**
+		 * The page content for the termageddon options page
+		 *
+		 * @return void  */
+	public function admin_page_content() {
+
+		echo '<div class="wrap">
+			<h1>' . esc_html__( 'Termageddon + Usercentrics', 'termageddon-usercentrics' ) . '</h1>
+			<p>' .
+				esc_html__( 'Upon generating your ', 'termageddon-usercentrics' ) . '
+				<strong>' . esc_html__( 'Cookie Policy and Consent Solution', 'termageddon-usercentrics' ) . '</strong> ' .
+				esc_html__( 'within your Termageddon account, you will be brought to the "View embed code" page.  Copy the embed code listed under "Usercentrics cookie consent tool embedding instructions" and paste it below:', 'termageddon-usercentrics' ) . '</p>
+			<form method="post" action="options.php">';
+
+			settings_errors(); // Allow for notices.
+			do_settings_sections( 'termageddon-usercentrics' ); // page slug.
+			settings_fields( 'termageddon_usercentrics_settings' ); // Settings group name.
+			submit_button();
+
+			echo '</form>
+		</div>';
+
+	}
+
+
+	/**
+	 * Register all settings for the tools page.
+	 *
+	 * @return void
+	 */
+	public function register_embed_option() {
+
+		// Build Settings Sections.
+		add_settings_section(
+			'termageddon_usercentrics_section_embed', // section ID.
+			'', // title (if needed).
+			'', // callback function (if needed).
+			'termageddon-usercentrics' // page slug.
+		);
+
+		// Embed Code.
+		add_settings_field(
+			'termageddon_usercentrics_embed_code',
+			__( 'Embed Code', 'termageddon-usercentrics' ),
+			array( &$this, 'embed_code_html' ), // function which prints the field.
+			'termageddon-usercentrics', // page slug.
+			'termageddon_usercentrics_section_embed', // section ID.
+			array(
+				'label_for' => 'termageddon_usercentrics_embed_code',
+			)
+		);
+
+		register_setting(
+			'termageddon_usercentrics_settings', // settings group name.
+			'termageddon_usercentrics_embed_code', // option name.
+			'' // sanitization function.
+		);
+
+	}
+
+
+	/**
+	 * Register all settings for the tools page.
+	 *
+	 * @return void
+	 */
+	public function register_settings_option() {
+
+		// Build Settings Sections.
+		add_settings_section(
+			'termageddon_usercentrics_section_settings', // section ID.
+			__( 'Advanced Settings', 'termageddon-usercentrics' ), // title (if needed).
+			array( &$this, 'settings_description_html' ), // callback function (if needed).
+			'termageddon-usercentrics' // page slug.
+		);
+
+		// Disable Admin.
+		add_settings_field(
+			'termageddon_usercentrics_disable_admin',
+			__( 'Disable Usercentrics for Admin Users only', 'termageddon-usercentrics' ),
+			array( &$this, 'disable_for_admin_html' ), // function which prints the field.
+			'termageddon-usercentrics', // page slug.
+			'termageddon_usercentrics_section_settings', // section ID.
+			array(
+				'label_for' => 'termageddon_usercentrics_disable_admin',
+			)
+		);
+
+		register_setting(
+			'termageddon_usercentrics_settings', // settings group name.
+			'termageddon_usercentrics_disable_admin', // option name.
+			'' // sanitization function.
+		);
+
+		// Disable Editor.
+		add_settings_field(
+			'termageddon_usercentrics_disable_editor',
+			__( 'Disable Usercentrics for Editor Users', 'termageddon-usercentrics' ),
+			array( &$this, 'disable_for_editor_html' ), // function which prints the field.
+			'termageddon-usercentrics', // page slug.
+			'termageddon_usercentrics_section_settings', // section ID.
+			array(
+				'label_for' => 'termageddon_usercentrics_disable_editor',
+			)
+		);
+
+		register_setting(
+			'termageddon_usercentrics_settings', // settings group name.
+			'termageddon_usercentrics_disable_editor', // option name.
+			'' // sanitization function.
+		);
+
+		// Disable Login.
+		add_settings_field(
+			'termageddon_usercentrics_disable_logged_in',
+			__( 'Disable Usercentrics for all Logged-in Users', 'termageddon-usercentrics' ),
+			array( &$this, 'disable_for_logged_in_html' ), // function which prints the field.
+			'termageddon-usercentrics', // page slug.
+			'termageddon_usercentrics_section_settings', // section ID.
+			array(
+				'label_for' => 'termageddon_usercentrics_disable_logged_in',
+			)
+		);
+
+		register_setting(
+			'termageddon_usercentrics_settings', // settings group name.
+			'termageddon_usercentrics_disable_logged_in', // option name.
+			'' // sanitization function.
+		);
+
+	}
+
+	/**
+	 * The HTML field for the admin page for the checkbox.
+	 *
+	 * @return void
+	 */
+	public function disable_for_logged_in_html() {
+
+		$is_checked = get_option( 'termageddon_usercentrics_disable_logged_in', false ) ? true : false;
+
+		echo '<input class="termageddon-checkbox" type="checkbox" id="termageddon_usercentrics_disable_logged_in" name="termageddon_usercentrics_disable_logged_in" value="1" ' . checked( 1, $is_checked, false ) . ' />';
+
+	}
+
+	/**
+	 * The HTML field for the editor disable checkbox.
+	 *
+	 * @return void
+	 */
+	public function disable_for_editor_html() {
+
+		$is_checked = get_option( 'termageddon_usercentrics_disable_editor', false ) ? true : false;
+
+		echo '<input class="termageddon-checkbox" type="checkbox" id="termageddon_usercentrics_disable_editor" name="termageddon_usercentrics_disable_editor" value="1" ' . checked( 1, $is_checked, false ) . ' />';
+
+	}
+
+	/**
+	 * The HTML field for the admin disable checkbox.
+	 *
+	 * @return void
+	 */
+	public function disable_for_admin_html() {
+
+		$is_checked = get_option( 'termageddon_usercentrics_disable_admin', false ) ? true : false;
+
+		echo '<input class="termageddon-checkbox" type="checkbox" id="termageddon_usercentrics_disable_admin" name="termageddon_usercentrics_disable_admin" value="1" ' . checked( 1, $is_checked, false ) . ' />';
+
+	}
+
+	/**
+	 * The embed code html for the text area field
+	 *
+	 * @return void
+	 */
+	public function embed_code_html() {
+
+		$text = get_option( 'termageddon_usercentrics_embed_code' );
+
+		printf(
+			'<textarea class="termageddon-embed-code" type="text" id="termageddon_usercentrics_embed_code" name="termageddon_usercentrics_embed_code">%s</textarea>',
+			esc_textarea( $text )
+		);
+
+	}
+
+
+	/**
+	 * The embed code html for the text area field
+	 *
+	 * @return void
+	 */
+	public function settings_description_html() {
+
+		echo '<p>' .
+				esc_html__( 'If you would like to remove Usercentrics for logged in users such as admins, you can do so below.', 'termageddon-usercentrics' ) .
+				' <strong>' . esc_html__( 'If you are using the Divi theme', 'termageddon-usercentrics' ) . '</strong>, ' .
+				esc_html__( 'you will need to enable at least one of the settings below to ensure logged in users/admins can properly use the “Enable Visual Builder” feature provided by Divi when editing the design of a webpage:', 'termageddon-usercentrics' ) . '
+			</p>';
+
+	}
+
+
+
+
+}
