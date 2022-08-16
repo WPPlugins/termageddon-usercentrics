@@ -77,7 +77,6 @@ class Termageddon_Usercentrics_Admin {
 			'manage_options', // Capability to access the page.
 			'termageddon-usercentrics', // Page URL slug.
 			array( &$this, 'admin_page_content' ), // Callback function /w content.
-			'dashicons-star-half', // Menu icon.
 			5 // Priority.
 		);
 
@@ -92,17 +91,17 @@ class Termageddon_Usercentrics_Admin {
 		echo '<div class="wrap">
 			<h1>' . esc_html__( 'Termageddon + Usercentrics', 'termageddon-usercentrics' ) . '</h1>
 			<p>' .
-				esc_html__( 'Upon generating your ', 'termageddon-usercentrics' ) . '
+			esc_html__( 'Upon generating your ', 'termageddon-usercentrics' ) . '
 				<strong>' . esc_html__( 'Cookie Policy and Consent Solution', 'termageddon-usercentrics' ) . '</strong> ' .
-				esc_html__( 'within your Termageddon account, you will be brought to the "View embed code" page.  Copy the embed code listed under "Usercentrics cookie consent tool embedding instructions" and paste it below:', 'termageddon-usercentrics' ) . '</p>
+			esc_html__( 'within your Termageddon account, you will be brought to the "View embed code" page.  Copy the embed code listed under "Usercentrics cookie consent tool embedding instructions" and paste it below:', 'termageddon-usercentrics' ) . '</p>
 			<form method="post" action="options.php">';
 
-			settings_errors(); // Allow for notices.
-			do_settings_sections( 'termageddon-usercentrics' ); // page slug.
-			settings_fields( 'termageddon_usercentrics_settings' ); // Settings group name.
-			submit_button();
+		settings_errors(); // Allow for notices.
+		do_settings_sections( 'termageddon-usercentrics' ); // page slug.
+		settings_fields( 'termageddon_usercentrics_settings' ); // Settings group name.
+		submit_button();
 
-			echo '</form>
+		echo '</form>
 		</div>';
 
 	}
@@ -213,6 +212,103 @@ class Termageddon_Usercentrics_Admin {
 			'' // sanitization function.
 		);
 
+		// ============================================ //
+		// ======== Location specific settings ======== //
+		// ============================================ //
+		// Build Settings Sections.
+		add_settings_section(
+			'termageddon_usercentrics_section_location_settings', // section ID.
+			__( 'Geo-Location', 'termageddon-usercentrics' ), // title (if needed).
+			array( &$this, 'settings_location_html' ), // callback function (if needed).
+			'termageddon-usercentrics' // page slug.
+		);
+		// Show only in EU.
+		add_settings_field(
+			'termageddon_usercentrics_show_in_eu',
+			__( 'Only display the consent solution in EU (GDPR)', 'termageddon-usercentrics' ),
+			array( &$this, 'show_in_eu_html' ), // function which prints the field.
+			'termageddon-usercentrics', // page slug.
+			'termageddon_usercentrics_section_location_settings', // section ID.
+			array(
+				'label_for' => 'termageddon_usercentrics_show_in_eu',
+			)
+		);
+
+		register_setting(
+			'termageddon_usercentrics_settings', // settings group name.
+			'termageddon_usercentrics_show_in_eu', // option name.
+			'' // sanitization function.
+		);
+
+		// Show only in UK.
+		add_settings_field(
+			'termageddon_usercentrics_show_in_uk',
+			__( 'Only display the consent solution in United Kingdom (UK DPA)', 'termageddon-usercentrics' ),
+			array( &$this, 'show_in_uk_html' ), // function which prints the field.
+			'termageddon-usercentrics', // page slug.
+			'termageddon_usercentrics_section_location_settings', // section ID.
+			array(
+				'label_for' => 'termageddon_usercentrics_show_in_uk',
+			)
+		);
+
+		register_setting(
+			'termageddon_usercentrics_settings', // settings group name.
+			'termageddon_usercentrics_show_in_uk', // option name.
+			'' // sanitization function.
+		);
+
+		// Show only in Canada.
+		add_settings_field(
+			'termageddon_usercentrics_show_in_canada',
+			__( 'Only display the consent solution in Canada (PIPEDA)', 'termageddon-usercentrics' ),
+			array( &$this, 'show_in_canada_html' ), // function which prints the field.
+			'termageddon-usercentrics', // page slug.
+			'termageddon_usercentrics_section_location_settings', // section ID.
+			array(
+				'label_for' => 'termageddon_usercentrics_show_in_canada',
+			)
+		);
+
+		register_setting(
+			'termageddon_usercentrics_settings', // settings group name.
+			'termageddon_usercentrics_show_in_canada', // option name.
+			'' // sanitization function.
+		);
+
+		// Show only in California.
+		add_settings_field(
+			'termageddon_usercentrics_show_in_california',
+			__( 'Only display the consent solution in California (CCPA)', 'termageddon-usercentrics' ),
+			array( &$this, 'show_in_california_html' ), // function which prints the field.
+			'termageddon-usercentrics', // page slug.
+			'termageddon_usercentrics_section_location_settings', // section ID.
+			array(
+				'label_for' => 'termageddon_usercentrics_show_in_california',
+			)
+		);
+
+		register_setting(
+			'termageddon_usercentrics_settings', // settings group name.
+			'termageddon_usercentrics_show_in_california', // option name.
+			'' // sanitization function.
+		);
+
+	}
+
+	/**
+	 * Helper method to easily generate a quick checkbox.
+	 *
+	 * @param string $area - The option name/location you are building the checkbox for.
+	 * @param string $prefix - The prefix to the option.
+	 * @return void
+	 */
+	private static function generate_checkbox( string $area, string $prefix = 'show_in' ) {
+		$option_name = 'termageddon_usercentrics_' . $prefix . '_' . $area;
+
+		$is_checked = get_option( $option_name, false ) ? true : false;
+
+		echo '<input class="termageddon-checkbox" type="checkbox" id="' . esc_attr( $option_name ) . '" name="' . esc_attr( $option_name ) . '" value="1" ' . checked( 1, $is_checked, false ) . ' />';
 	}
 
 	/**
@@ -221,11 +317,7 @@ class Termageddon_Usercentrics_Admin {
 	 * @return void
 	 */
 	public function disable_for_logged_in_html() {
-
-		$is_checked = get_option( 'termageddon_usercentrics_disable_logged_in', false ) ? true : false;
-
-		echo '<input class="termageddon-checkbox" type="checkbox" id="termageddon_usercentrics_disable_logged_in" name="termageddon_usercentrics_disable_logged_in" value="1" ' . checked( 1, $is_checked, false ) . ' />';
-
+		self::generate_checkbox( 'logged_in', 'disable' );
 	}
 
 	/**
@@ -234,11 +326,7 @@ class Termageddon_Usercentrics_Admin {
 	 * @return void
 	 */
 	public function disable_for_editor_html() {
-
-		$is_checked = get_option( 'termageddon_usercentrics_disable_editor', false ) ? true : false;
-
-		echo '<input class="termageddon-checkbox" type="checkbox" id="termageddon_usercentrics_disable_editor" name="termageddon_usercentrics_disable_editor" value="1" ' . checked( 1, $is_checked, false ) . ' />';
-
+		self::generate_checkbox( 'editor', 'disable' );
 	}
 
 	/**
@@ -247,10 +335,45 @@ class Termageddon_Usercentrics_Admin {
 	 * @return void
 	 */
 	public function disable_for_admin_html() {
+		self::generate_checkbox( 'logged_in', 'admin' );
+	}
 
-		$is_checked = get_option( 'termageddon_usercentrics_disable_admin', false ) ? true : false;
+	/**
+	 * The HTML field for the admin disable checkbox.
+	 *
+	 * @return void
+	 */
+	public function show_in_eu_html() {
+		self::generate_checkbox( 'eu' );
+	}
 
-		echo '<input class="termageddon-checkbox" type="checkbox" id="termageddon_usercentrics_disable_admin" name="termageddon_usercentrics_disable_admin" value="1" ' . checked( 1, $is_checked, false ) . ' />';
+	/**
+	 * The HTML field for the admin disable checkbox.
+	 *
+	 * @return void
+	 */
+	public function show_in_uk_html() {
+		self::generate_checkbox( 'uk' );
+
+	}
+
+	/**
+	 * The HTML field for the admin disable checkbox.
+	 *
+	 * @return void
+	 */
+	public function show_in_canada_html() {
+		self::generate_checkbox( 'canada' );
+
+	}
+
+	/**
+	 * The HTML field for the admin disable checkbox.
+	 *
+	 * @return void
+	 */
+	public function show_in_california_html() {
+		self::generate_checkbox( 'california' );
 
 	}
 
@@ -279,10 +402,22 @@ class Termageddon_Usercentrics_Admin {
 	public function settings_description_html() {
 
 		echo '<p>' .
-				esc_html__( 'If you would like to remove Usercentrics for logged in users such as admins, you can do so below.', 'termageddon-usercentrics' ) .
-				' <strong>' . esc_html__( 'If you are using the Divi theme', 'termageddon-usercentrics' ) . '</strong>, ' .
-				esc_html__( 'you will need to enable at least one of the settings below to ensure logged in users/admins can properly use the “Enable Visual Builder” feature provided by Divi when editing the design of a webpage:', 'termageddon-usercentrics' ) . '
+			esc_html__( 'If you would like to remove Usercentrics for logged in users such as admins, you can do so below.', 'termageddon-usercentrics' ) .
+			' <strong>' . esc_html__( 'If you are using the Divi theme', 'termageddon-usercentrics' ) . '</strong>, ' .
+			esc_html__( 'you will need to enable at least one of the settings below to ensure logged in users/admins can properly use the “Enable Visual Builder” feature provided by Divi when editing the design of a webpage:', 'termageddon-usercentrics' ) . '
 			</p>';
+
+	}
+	/**
+	 * The embed code html for the text area field
+	 *
+	 * @return void
+	 */
+	public function settings_location_html() {
+
+		echo '<p>' .
+				esc_html__( 'When you enable any of the following options, you will be collecting IP addresses for the purposes of determining which cookie consent solution (or lack thereof) to provide to each website visitor (CCPA cookie consent, GDPR cookie consent, UK DPA consent or none), based on their location. A cookie will then be placed on the user’s browser to log their session, which helps improve page load speed when the user visits other pages on the website. You should ensure that you are in compliance with all applicable privacy laws prior to installing this plugin (or any other technologies on your website).', 'termageddon-usercentrics' ) .
+			'</p>';
 
 	}
 

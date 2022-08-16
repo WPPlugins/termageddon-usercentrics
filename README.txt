@@ -3,19 +3,31 @@ Contributors: dintriglia
 Donate link: https://termageddon.com
 Tags: termageddon, cookie, consent, embed
 Requires at least: 3.0.1
-Tested up to: 6.0
-Stable tag: 1.0.0
+Tested up to: 6.0.1
+Stable tag: 1.1.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
-Easily integrate the Usercentrics consent solution into your website while controlling visibility for logged in users and admins.
+Easily integrate the UserCentrics consent solution into your website while controlling visibility for logged in users and admins.
 
 == Description ==
 
-Easily integrate the Usercentrics consent solution into your website while controlling visibility for logged in users and admins.
+Easily integrate the UserCentrics consent solution into your website.
+
+This plugin also allows for only showing the consent solution if the user is logged in as a users or an admin.
+
+As of v1.1.0, the plugin can use the [MaxMind GeoLite2](https://dev.maxmind.com/geoip/geolite2-free-geolocation-data?lang=en) library to automatically estimate the location of your site's users. Based on that location, the consent solution can only be shown if necessary to that end-user.
+
+**Please note**: When GeoIP is enabled, you will be collecting IP addresses for the purposes of determining which cookie consent solution (or lack thereof) to provide to each website visitor (CCPA cookie consent, GDPR cookie consent, UK DPA consent or none), based on their location. A cookie will then be placed on the user’s browser to log their session, which helps improve page load speed when the user visits other pages on the website. You should ensure that you are in compliance with all applicable privacy laws prior to installing this plugin (or any other technologies on your website). To opt out of this feature, keep all GeoIP checkboxes unchecked.
 
 == Changelog ==
 
-= 1.0.0 =
-* Initial Integration
-* Added options for embed script compatibility and toggleability for if a user is logged in.
+= 1.1.0 =
+
+-   Added Geo-location options. Added support for contingently showing the consent banner if the user is located in a location that REQUIRES the banner to be shown. If not, cookie consent is bypassed.
+-   Added geo-location options for toggleability based on user location. If disabled, geoIP is disabled.
+
+= 1.0 =
+
+-   Initial Integration
+-   Added options for embed script compatibility and toggleability for if a user is logged in.

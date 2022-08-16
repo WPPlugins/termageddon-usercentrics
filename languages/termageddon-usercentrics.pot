@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Termageddon + Usercentrics\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2022-06-20 16:30+0000\n"
+"POT-Creation-Date: 2022-08-16 18:49+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: \n"
@@ -17,23 +17,23 @@ msgstr ""
 "X-Domain: termageddon-usercentrics"
 
 #. section ID.
-#: admin/class-termageddon-usercentrics-admin.php:157
+#: admin/class-termageddon-usercentrics-admin.php:156
 msgid "Advanced Settings"
 msgstr ""
 
-#: admin/class-termageddon-usercentrics-admin.php:96
+#: admin/class-termageddon-usercentrics-admin.php:95
 msgid "Cookie Policy and Consent Solution"
 msgstr ""
 
-#: admin/class-termageddon-usercentrics-admin.php:201
+#: admin/class-termageddon-usercentrics-admin.php:164
 msgid "Disable Usercentrics for Admin Users only"
 msgstr ""
 
-#: admin/class-termageddon-usercentrics-admin.php:165
+#: admin/class-termageddon-usercentrics-admin.php:200
 msgid "Disable Usercentrics for all Logged-in Users"
 msgstr ""
 
-#: admin/class-termageddon-usercentrics-admin.php:183
+#: admin/class-termageddon-usercentrics-admin.php:182
 msgid "Disable Usercentrics for Editor Users"
 msgstr ""
 
@@ -43,23 +43,47 @@ msgid ""
 "controlling visibility for logged in users and admins."
 msgstr ""
 
-#: admin/class-termageddon-usercentrics-admin.php:129
+#: admin/class-termageddon-usercentrics-admin.php:128
 msgid "Embed Code"
 msgstr ""
 
-#. URI of the plugin
+#: includes/class-termageddon-usercentrics.php:185
+msgid "Every Month"
+msgstr ""
+
+#. section ID.
+#: admin/class-termageddon-usercentrics-admin.php:221
+msgid "Geo-Location"
+msgstr ""
+
 #. Author URI of the plugin
 msgid "https://termageddon.com"
 msgstr ""
 
-#: admin/class-termageddon-usercentrics-admin.php:282
+#: admin/class-termageddon-usercentrics-admin.php:406
 msgid "If you are using the Divi theme"
 msgstr ""
 
-#: admin/class-termageddon-usercentrics-admin.php:281
+#: admin/class-termageddon-usercentrics-admin.php:405
 msgid ""
 "If you would like to remove Usercentrics for logged in users such as admins, "
 "you can do so below."
+msgstr ""
+
+#: admin/class-termageddon-usercentrics-admin.php:282
+msgid "Only display the consent solution in California (CCPA)"
+msgstr ""
+
+#: admin/class-termageddon-usercentrics-admin.php:264
+msgid "Only display the consent solution in Canada (PIPEDA)"
+msgstr ""
+
+#: admin/class-termageddon-usercentrics-admin.php:228
+msgid "Only display the consent solution in EU (GDPR)"
+msgstr ""
+
+#: admin/class-termageddon-usercentrics-admin.php:246
+msgid "Only display the consent solution in United Kingdom (UK DPA)"
 msgstr ""
 
 #. Author of the plugin
@@ -67,22 +91,34 @@ msgid "Termageddon"
 msgstr ""
 
 #. Name of the plugin
-#: admin/class-termageddon-usercentrics-admin.php:93
+#: admin/class-termageddon-usercentrics-admin.php:92
 msgid "Termageddon + Usercentrics"
 msgstr ""
 
-#: admin/class-termageddon-usercentrics-admin.php:95
+#: admin/class-termageddon-usercentrics-admin.php:94
 msgid "Upon generating your "
 msgstr ""
 
-#: admin/class-termageddon-usercentrics-admin.php:97
+#: admin/class-termageddon-usercentrics-admin.php:419
+msgid ""
+"When you enable any of the following options, you will be collecting IP "
+"addresses for the purposes of determining which cookie consent solution (or "
+"lack thereof) to provide to each website visitor (CCPA cookie consent, GDPR "
+"cookie consent, UK DPA consent or none), based on their location. A cookie "
+"will then be placed on the user’s browser to log their session, which helps "
+"improve page load speed when the user visits other pages on the website. You "
+"should ensure that you are in compliance with all applicable privacy laws "
+"prior to installing this plugin (or any other technologies on your website)."
+msgstr ""
+
+#: admin/class-termageddon-usercentrics-admin.php:96
 msgid ""
 "within your Termageddon account, you will be brought to the \"View embed "
 "code\" page.  Copy the embed code listed under \"Usercentrics cookie consent "
 "tool embedding instructions\" and paste it below:"
 msgstr ""
 
-#: admin/class-termageddon-usercentrics-admin.php:283
+#: admin/class-termageddon-usercentrics-admin.php:407
 msgid ""
 "you will need to enable at least one of the settings below to ensure logged "
 "in users/admins can properly use the “Enable Visual Builder” feature "

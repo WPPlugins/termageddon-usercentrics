@@ -65,6 +65,16 @@ class Termageddon_Usercentrics_Public {
 			return;
 		}
 
+		// Debug Display to identify locations.
+		if ( isset( $_GET['termageddon-usercentrics-debug'] ) && Termageddon_Usercentrics::is_geoip_enabled() ) {
+			Termageddon_Usercentrics::debug(
+				Termageddon_Usercentrics::is_located_in_eu() ? 'EU' : '-',
+				Termageddon_Usercentrics::is_located_in_uk() ? 'UK' : '-',
+				Termageddon_Usercentrics::is_located_in_canada() ? 'CANADA' : '-',
+				Termageddon_Usercentrics::is_located_in_california() ? 'CALIFORNIA' : '-',
+			);
+		}
+
 		$disable_on_logged_in = get_option( 'termageddon_usercentrics_disable_logged_in', false ) ? true : false;
 		if ( $disable_on_logged_in && is_user_logged_in() ) {
 			return;
@@ -78,6 +88,38 @@ class Termageddon_Usercentrics_Public {
 		$disable_on_admin = get_option( 'termageddon_usercentrics_disable_admin', false ) ? true : false;
 		if ( $disable_on_admin && current_user_can( 'administrator' ) ) {
 			return;
+		}
+
+		if ( Termageddon_Usercentrics::is_geoip_enabled() ) {
+			$show_in_eu         = get_option( 'termageddon_usercentrics_show_in_eu', false ) ? true : false;
+			$show_in_uk         = get_option( 'termageddon_usercentrics_show_in_uk', false ) ? true : false;
+			$show_in_canada     = get_option( 'termageddon_usercentrics_show_in_canada', false ) ? true : false;
+			$show_in_california = get_option( 'termageddon_usercentrics_show_in_california', false ) ? true : false;
+
+			// Hide if all of the rules come back negative for specific locations.
+			$located_in_eu         = Termageddon_Usercentrics::is_located_in_eu();
+			$located_in_uk         = Termageddon_Usercentrics::is_located_in_uk();
+			$located_in_canada     = Termageddon_Usercentrics::is_located_in_canada();
+			$located_in_california = Termageddon_Usercentrics::is_located_in_california();
+
+			// If not in any applicable zones, hide cookie consent.
+			if ( ! $located_in_eu && ! $located_in_uk && ! $located_in_canada && ! $located_in_california ) {
+				return;
+			}
+
+			// Based on where you are located, check the location.
+			if ( $located_in_eu && ! $show_in_eu ) {
+				return;
+			}
+			if ( $located_in_uk && ! $show_in_uk ) {
+				return;
+			}
+			if ( $located_in_canada && ! $show_in_canada ) {
+				return;
+			}
+			if ( $located_in_california && ! $show_in_california ) {
+				return;
+			}
 		}
 
 		$allowed_html = array(
@@ -100,6 +142,7 @@ class Termageddon_Usercentrics_Public {
 		echo '<!-- TERMAGEDDON + USERCENTRICS -->';
 		echo wp_kses( $script, $allowed_html );
 		echo '<!-- END TERMAGEDDON + USERCENTRICS -->';
+
 	}
 
 }

@@ -12,6 +12,9 @@
  * @subpackage Termageddon_Usercentrics/includes
  */
 
+use GeoIp2\Database\Reader;
+use GeoIp2\Model\City;
+
 /**
  * The core plugin class.
  *
@@ -57,6 +60,14 @@ class Termageddon_Usercentrics {
 	protected $version;
 
 	/**
+	 * The maxmind API Key to download new versions.
+	 *
+	 * @since    1.0.0
+	 * @var      string    $maxmind_license_key    The current version of the plugin.
+	 */
+	private static $maxmind_license_key = 'OmTW818DPJFkIL1S';
+
+	/**
 	 * Define the core functionality of the plugin.
 	 *
 	 * Set the plugin name and the plugin version that can be used throughout the plugin.
@@ -68,8 +79,6 @@ class Termageddon_Usercentrics {
 	public function __construct() {
 		if ( defined( 'TERMAGEDDON_COOKIE_VERSION' ) ) {
 			$this->version = TERMAGEDDON_COOKIE_VERSION;
-		} else {
-			$this->version = '1.0.0';
 		}
 		$this->plugin_name = 'termageddon-usercentrics';
 
@@ -77,7 +86,7 @@ class Termageddon_Usercentrics {
 		$this->set_locale();
 		$this->define_admin_hooks();
 		$this->define_public_hooks();
-
+		$this->define_extra_hooks();
 	}
 
 	/**
@@ -97,6 +106,11 @@ class Termageddon_Usercentrics {
 	 * @access   private
 	 */
 	private function load_dependencies() {
+
+		/**
+		* The external-dependencies allowing additional functionality such as GEOIP
+		*/
+		require_once plugin_dir_path( dirname( __FILE__ ) ) . 'vendor/autoload.php';
 
 		/**
 		 * The class responsible for orchestrating the actions and filters of the
@@ -143,6 +157,39 @@ class Termageddon_Usercentrics {
 	}
 
 	/**
+	 * Register all of the extrahooks related to the admin area functionality
+	 * of the plugin.
+	 *
+	 * @since    1.0.0
+	 * @access   private
+	 */
+	private function define_extra_hooks() {
+		// Register the custom schedule.
+		$this->loader->add_filter( 'cron_schedules', $this, 'register_schedules', 10, 1 );
+
+		// Register action to verify the database to allow the cron jobs to work.
+		$this->loader->add_action( 'termageddon_usercentrics_maxmind_download', $this, 'verify_maxmind_database' );
+
+	}
+
+
+	/**
+	 * Register the custom time schedule
+	 *
+	 * @param mixed $schedules the existing schedules to alter.
+	 * @return mixed
+	 */
+	public static function register_schedules( $schedules ) {
+		$schedules['termageddon_usercentrics_every_month'] = array(
+			'interval' => MONTH_IN_SECONDS,
+			'display'  => __( 'Every Month', 'termageddon-usercentrics' ),
+		);
+
+		return $schedules;
+	}
+
+
+	/**
 	 * Register all of the hooks related to the admin area functionality
 	 * of the plugin.
 	 *
@@ -177,6 +224,11 @@ class Termageddon_Usercentrics {
 
 		// $this->loader->add_action( 'wp_enqueue_scripts', $plugin_public, 'enqueue_styles' );
 		// $this->loader->add_action( 'wp_enqueue_scripts', $plugin_public, 'enqueue_scripts' );
+
+		if ( self::is_geoip_enabled() ) {
+			$this->loader->add_action( 'init', $this, 'lookup_ip_address' );
+		}
+
 		$this->loader->add_action( 'wp_head', $plugin_public, 'build_termageddon_script', 1 );
 	}
 
@@ -218,6 +270,352 @@ class Termageddon_Usercentrics {
 	 */
 	public function get_version() {
 		return $this->version;
+	}
+
+
+	/**
+	 * This checks and returns the execution time in seconds of the callable function.
+	 *
+	 * @param callable $function The callback function to check the execution time of.
+	 * @return int|float $seconds - The amount of time that has passed
+	 */
+	public static function check_execution_time( callable $function ) {
+		// Starting clock time in seconds.
+		$start_time = microtime( true );
+
+		call_user_func( $function );
+
+		// End clock time in seconds.
+		$end_time = microtime( true );
+
+		// Calculate script execution time.
+		$execution_time = ( $end_time - $start_time );
+
+		return $execution_time;
+	}
+
+
+	/**
+	 * This will only execute if executed by a cron job, or the database does not exist.
+	 *
+	 * @return bool Returns true if database is downloaded. false if not.
+	 */
+	public static function verify_maxmind_database() {
+		$path = self::get_maxmind_db_path();
+
+		if ( ! file_exists( $path ) || defined( 'DOING_CRON' ) ) {
+
+			if ( ! is_dir( dirname( $path ) ) ) {
+				@wp_mkdir_p( dirname( $path ) );
+			}
+
+			self::download_maxmind_db( $path );
+
+		}
+
+		return file_exists( $path );
+	}
+
+	/**
+	 * Download the latest version of the database to the folder.
+	 *
+	 * Source: Based on GeoTargeting Lite WordPress Plugin
+	 * Plugin URI: https://wordpress.org/plugins/geotargeting/
+	 * License: GNU 2
+	 *
+	 * @return void
+	 */
+	private static function download_maxmind_db() {
+		$path = self::get_maxmind_db_path();
+
+		require_once ABSPATH . 'wp-admin/includes/file.php';
+
+		$url = 'https://download.maxmind.com/app/geoip_download?edition_id=GeoLite2-City&license_key=' . self::$maxmind_license_key . '&suffix=tar.gz';
+
+		$tmp_database_path = download_url( $url );
+
+		if ( ! is_wp_error( $tmp_database_path ) ) {
+
+			try {
+				$upload_dir = wp_upload_dir();
+				$database   = wp_basename( $path );
+				$dest_path  = trailingslashit( dirname( $path ) ) . $database;
+
+				// Extract files with PharData. Tool built into PHP since 5.3.
+				$file = new PharData( $tmp_database_path ); // phpcs:ignore PHPCompatibility.PHP.NewClasses.phardataFound
+
+				$file_path = trailingslashit( $file->current()->getFileName() ) . $database;
+
+				// Extract under uploads directory.
+				$file->extractTo( $upload_dir['basedir'], $file_path, true );
+
+				// Remove old database.
+				@unlink( $dest_path ); // phpcs:ignore Generic.PHP.NoSilencedErrors.Discouraged, WordPress.VIP.FileSystemWritesDisallow.file_ops_unlink
+
+				// Copy database and delete tmp directories.
+				@rename( trailingslashit( $upload_dir['basedir'] ) . $file_path, $dest_path ); // phpcs:ignore Generic.PHP.NoSilencedErrors.Discouraged, WordPress.VIP.FileSystemWritesDisallow.file_ops_rename
+
+				@rmdir( trailingslashit( $upload_dir['basedir'] ) . $file->current()->getFileName() ); // phpcs:ignore Generic.PHP.NoSilencedErrors.Discouraged, WordPress.VIP.FileSystemWritesDisallow.directory_rmdir
+				// Set correct file permission.
+
+				@chmod( $dest_path, 0644 ); // phpcs:ignore Generic.PHP.NoSilencedErrors.Discouraged, WordPress.VIP.FileSystemWritesDisallow.chmod_chmod
+
+			} catch ( Exception $e ) {
+				print_r( $e->getMessage() );
+			}
+
+			@unlink( $tmp_database_path ); // phpcs:ignore Generic.PHP.NoSilencedErrors.Discouraged, WordPress.VIP.FileSystemWritesDisallow.file_ops_unlink
+		}
+	}
+
+
+	/**
+	 * We get user IP but check with different services to see if they provided real user ip
+	 *
+	 * Source: Based on GeoTargeting Lite WordPress Plugin
+	 * Plugin URI: https://wordpress.org/plugins/geotargeting/
+	 * License: GNU 2
+	 *
+	 * @return mixed|void
+	 */
+	private static function get_ip_address() {
+		$ip = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '1.1.1.1';
+		// Cloudflare.
+		$ip = isset( $_SERVER['HTTP_CF_CONNECTING_IP'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_CF_CONNECTING_IP'] ) ) : $ip;
+		// Reblaze.
+		$ip = isset( $_SERVER['X-Real-IP'] ) ? sanitize_text_field( wp_unslash( $_SERVER['X-Real-IP'] ) ) : $ip;
+		// Sucuri.
+		$ip = isset( $_SERVER['HTTP_X_SUCURI_CLIENTIP'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_X_SUCURI_CLIENTIP'] ) ) : $ip;
+		// Ezoic.
+		$ip = isset( $_SERVER['X-FORWARDED-FOR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['X-FORWARDED-FOR'] ) ) : $ip;
+		// Akamai.
+		$ip = isset( $_SERVER['True-Client-IP'] ) ? sanitize_text_field( wp_unslash( $_SERVER['True-Client-IP'] ) ) : $ip;
+		// Clouways.
+		$ip = isset( $_SERVER['HTTP_X_FORWARDED_FOR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_X_FORWARDED_FOR'] ) ) : $ip;
+		// Varnish Trash ?
+		$ip = str_replace( array( '::ffff:', ', 127.0.0.1' ), '', $ip );
+		// Get varnish first ip.
+		$ip = strstr( $ip, ',' ) === false ? $ip : strstr( $ip, ',', 1 );
+
+		return apply_filters( 'process_user_ip', $ip );
+	}
+
+
+	/**
+	 * Returns the correct path to use for the maxmind database file.
+	 *
+	 * @return string  */
+	private static function get_maxmind_db_path() {
+		// Locate MMDB File.
+		$database_name = 'GeoLite2-City.mmdb';
+
+		// Default path (Inside Plugins Dir).
+
+		$path_upload = wp_upload_dir();
+		return $path_upload['basedir'] . '/termageddon-maxmind/' . $database_name;
+
+	}
+
+
+
+	/**
+	 * Quick debug message to administrators.
+	 *
+	 * @param mixed ...$msg The message or messages to display in the debug alert.
+	 * @return void
+	 */
+	public static function debug( ...$msg ) {
+		if ( current_user_can( 'administrator' ) ) {
+			echo '<div class="error"><pre>' . json_encode( $msg, JSON_PRETTY_PRINT ) . '</pre></div>';
+		}
+	}
+
+
+
+	/**
+	 * Lookup IP Address and returns an object with various information included.
+	 *
+	 * @param string $ip_address  the string IP address to lookup.
+	 * @return array $returns 'city', 'state', 'country
+	 */
+	public static function lookup_ip_address( string $ip_address = '' ) {
+
+		if ( empty( $ip_address ) ) {
+			$ip_address = self::get_ip_address();
+		}
+
+		// Localhost Test IP Address.
+		if ( '::1' === $ip_address && isset( $_GET['termageddon-usercentrics-debug'] ) && current_user_can( 'administrator' ) ) {
+			$ip_address = '198.255.11.211'; // Colorado.
+			// $ip_address = '149.142.201.252'; // California.
+			// $ip_address = '24.51.224.0'; // Canada.
+			// $ip_address = '2.111.255.255'; // Denmark.
+			// $ip_address = '217.61.20.213'; // England.
+			// $ip_address = '89.241.3.226'; // Wales.
+			// $ip_address = '194.177.63.255'; // France.
+		}
+
+		$city    = null;
+		$state   = null;
+		$country = null;
+
+		// If Email is not in blacklist, try to calculate geo ip location.
+		if ( '::1' !== $ip_address ) {
+			// Check for cached location via cookie, or check the geo ip database if no cookie found.
+			if ( isset( $_COOKIE['tu-geoip'] ) && ! isset( $_GET['termageddon-usercentrics-debug'] ) ) {
+				@list('city' => $city, 'state' => $state, 'country' => $country) = json_decode( sanitize_text_field( wp_unslash( $_COOKIE['tu-geoip'] ) ), true );
+
+			} else {
+				// Validate Database && download database if needed.
+				self::verify_maxmind_database();
+
+				try {
+
+					$reader = new Reader( self::get_maxmind_db_path() );
+
+					$record = $reader->City( $ip_address );
+
+					if ( isset( $record->city->names ) && isset( $record->city->names['en'] ) ) {
+						$city = $record->city->names['en'];
+					}
+					if ( isset( $record->subdivisions[0] ) && isset( $record->subdivisions[0]->names ) && isset( $record->subdivisions[0]->names['en'] ) ) {
+						$state = $record->subdivisions[0]->names['en'];
+					}
+					if ( isset( $record->country->names ) && isset( $record->country->names['en'] ) ) {
+						$country = $record->country->names['en'];
+					}
+
+					// If able to, set cookie to allow future page loads to simply use the cookie for processing.
+					if ( ! headers_sent() ) {
+						setcookie(
+							'tu-geoip',
+							wp_json_encode(
+								array(
+									'city'    => $city,
+									'state'   => $state,
+									'country' => $country,
+								)
+							)
+						);
+					}
+				} catch ( \Throwable $th ) {
+					// Error with GEO IP.
+					// Display it IF debug via GET is enabled and administrator.
+					if ( current_user_can( 'administrator' ) && isset( $_GET['termageddon-usercentrics-debug'] ) ) {
+						echo '<div class="error"><pre>' . esc_html( $th->getMessage() ) . '</pre></div>';
+					}
+				}
+			}
+		}
+
+		// Return the final value of the city, state, and country.
+		return array(
+			'city'    => $city,
+			'state'   => $state,
+			'country' => $country,
+		);
+
+	}
+
+
+	/** Identifies if any geoip location is enabled.
+	 *
+	 * @return bool
+	 */
+	public static function is_geoip_enabled() {
+		$show_in_eu         = get_option( 'termageddon_usercentrics_show_in_eu', false ) ? true : false;
+		$show_in_uk         = get_option( 'termageddon_usercentrics_show_in_uk', false ) ? true : false;
+		$show_in_canada     = get_option( 'termageddon_usercentrics_show_in_canada', false ) ? true : false;
+		$show_in_california = get_option( 'termageddon_usercentrics_show_in_california', false ) ? true : false;
+		return ( $show_in_eu || $show_in_uk || $show_in_canada || $show_in_california );
+	}
+
+
+	/**
+	 * Helper method to identify if the user is located in Colorado.
+	 *
+	 * @return bool  */
+	public static function is_located_in_colorado() {
+		list( 'state' => $state ) = self::lookup_ip_address();
+		return ( null === $state || 'Colorado' === $state );
+
+	}
+
+
+	/**
+	 * Helper method to identify if the user is located in California.
+	 *
+	 * @return bool  */
+	public static function is_located_in_california() {
+		list( 'state' => $state ) = self::lookup_ip_address();
+		return ( null === $state || 'California' === $state );
+
+	}
+
+
+	/**
+	 * Helper method to identify if the user is located in California.
+	 *
+	 * @return bool  */
+	public static function is_located_in_canada() {
+		list( 'country' => $country ) = self::lookup_ip_address();
+		return ( null === $country || 'Canada' === $country );
+
+	}
+
+
+	/**
+	 * Helper method to identify if the user is located in California.
+	 *
+	 * @return bool  */
+	public static function is_located_in_eu() {
+		list( 'country' => $country ) = self::lookup_ip_address();
+
+		$country_list = array(
+			'Austria',
+			'Belgium',
+			'Bulgaria',
+			'Croatia',
+			'Cyprus',
+			'Czech Republic',
+			'Denmark',
+			'Estonia',
+			'Finland',
+			'France',
+			'Germany',
+			'Greece',
+			'Hungary',
+			'Ireland',
+			'Italy',
+			'Latvia',
+			'Lithuania',
+			'Luxembourg',
+			'Malta',
+			'Netherlands',
+			'Poland',
+			'Portugal',
+			'Romania',
+			'Slovakia',
+			'Slovenia',
+			'Spain',
+			'Sweden',
+			// 'United Kingdom',
+			'Norway',
+			'Iceland',
+			'Liechtenstein',
+		);
+		return ( null === $country || in_array( $country, $country_list, true ) );
+
+	}
+
+	/**
+	 * Helper method to identify if the user is located in California.
+	 *
+	 * @return bool  */
+	public static function is_located_in_uk() {
+		list( 'country' => $country ) = self::lookup_ip_address();
+		return ( null === $country || 'United Kingdom' === $country );
+
 	}
 
 }

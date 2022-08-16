@@ -14,7 +14,7 @@
  * @wordpress-plugin
  * Plugin Name:       Termageddon + Usercentrics
  * Description:       Easily integrate the Usercentrics consent solution into your website while controlling visibility for logged in users and admins.
- * Version:           1.0.0
+ * Version:           1.1.0
  * Author:            Termageddon
  * Author URI:        https://termageddon.com
  * License:           GPL-2.0+
@@ -33,7 +33,13 @@ if ( ! defined( 'WPINC' ) ) {
  * Start at version 1.0.0 and use SemVer - https://semver.org
  * Rename this for your plugin and update it as you release new versions.
  */
-define( 'TERMAGEDDON_COOKIE_VERSION', '1.0.0' );
+define( 'TERMAGEDDON_COOKIE_VERSION', '1.1.0' );
+
+define( 'TERMAGEDDON_COOKIE_PLUGIN_PATH', dirname( __FILE__ ) );// No trailing slash.
+
+if ( ! is_dir( TERMAGEDDON_COOKIE_PLUGIN_PATH ) ) {
+	throw new Exception( 'Termageddon Plugin directory cannot be calculated.' );
+}
 
 /**
  * The code that runs during plugin activation.
@@ -61,6 +67,7 @@ register_deactivation_hook( __FILE__, 'deactivate_termageddon_cookie' );
  * admin-specific hooks, and public-facing site hooks.
  */
 require plugin_dir_path( __FILE__ ) . 'includes/class-termageddon-usercentrics.php';
+
 
 /**
  * Begins execution of the plugin.
