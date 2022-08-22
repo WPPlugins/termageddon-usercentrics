@@ -4,7 +4,7 @@ Donate link: https://termageddon.com
 Tags: termageddon, cookie, consent, embed
 Requires at least: 3.0.1
 Tested up to: 6.0.1
-Stable tag: 1.1.1
+Stable tag: 1.1.2
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -21,6 +21,11 @@ As of v1.1.0, the plugin can use the [MaxMind GeoLite2](https://dev.maxmind.com/
 **Please note**: When GeoIP is enabled, you will be collecting IP addresses for the purposes of determining which cookie consent solution (or lack thereof) to provide to each website visitor (CCPA cookie consent, GDPR cookie consent, UK DPA consent or none), based on their location. A cookie will then be placed on the user’s browser to log their session, which helps improve page load speed when the user visits other pages on the website. You should ensure that you are in compliance with all applicable privacy laws prior to installing this plugin (or any other technologies on your website). To opt out of this feature, keep all GeoIP checkboxes unchecked.
 
 == Changelog ==
+
+= 1.1.2 =
+
+-   Added support for link instead of button display option. If termageddon disabled, the link will also automatically be hidden via CSS.
+-   Added support for elements to be hidden automatically when usercentrics is disabled using the "usercentrics-psl" class. If termageddon is disabled, anything tagged with that class will also be hidden.
 
 = 1.1.1 =
 
