@@ -335,7 +335,7 @@ class Termageddon_Usercentrics_Admin {
 	 * @return void
 	 */
 	public function disable_for_admin_html() {
-		self::generate_checkbox( 'logged_in', 'admin' );
+		self::generate_checkbox( 'admin', 'disable' );
 	}
 
 	/**
