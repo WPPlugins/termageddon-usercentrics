@@ -167,6 +167,9 @@ class Termageddon_Usercentrics {
 		// Register the custom schedule.
 		$this->loader->add_filter( 'cron_schedules', $this, 'register_schedules', 10, 1 );
 
+		// Register the possibility of query debug filter.
+		$this->loader->add_filter( 'query_vars', $this, 'add_query_debug_filter' );
+
 		// Register action to verify the database to allow the cron jobs to work.
 		$this->loader->add_action( 'termageddon_usercentrics_maxmind_download', $this, 'verify_maxmind_database' );
 
@@ -296,6 +299,18 @@ class Termageddon_Usercentrics {
 
 
 	/**
+	 * Setup the debug variable to support the debug variable.
+	 *
+	 * @param mixed $vars
+	 * @return mixed
+	 */
+	public static function add_query_debug_filter( $vars ) {
+		$vars[] = 'termageddon-usercentrics-debug';
+		return $vars;
+	}
+
+
+	/**
 	 * This will only execute if executed by a cron job, or the database does not exist.
 	 *
 	 * @return bool Returns true if database is downloaded. false if not.
@@ -402,6 +417,52 @@ class Termageddon_Usercentrics {
 
 
 	/**
+	 * Process the ip address to look for testing overrides and move forward.
+	 *
+	 * @return string $ip_address
+	 */
+	public static function get_processed_ip_address() {
+		$ip_address = self::get_ip_address();
+
+		// Localhost Test IP Address.
+		// '::1' === $ip_address.
+		switch ( strtolower( get_query_var( 'termageddon-usercentrics-debug' ) ) ) {
+			case 'colorado':
+				$ip_address = '198.255.11.211'; // Colorado.
+				break;
+
+			case 'california':
+				$ip_address = '149.142.201.252'; // California.
+				break;
+
+			case 'canada':
+				$ip_address = '24.51.224.0'; // Canada.
+				break;
+
+			case 'denmark':
+				$ip_address = '2.111.255.255'; // Denmark.
+				break;
+
+			case 'england':
+				$ip_address = '217.61.20.213'; // England.
+				break;
+
+			case 'wales':
+				$ip_address = '89.241.3.226'; // Wales.
+				break;
+
+			case 'france':
+				$ip_address = '194.177.63.255'; // France.
+				break;
+			case '':
+			default:
+				break;
+		}
+
+		return $ip_address;
+	}
+
+	/**
 	 * Returns the correct path to use for the maxmind database file.
 	 *
 	 * @return string  */
@@ -417,6 +478,15 @@ class Termageddon_Usercentrics {
 	}
 
 
+	/**
+	 * Returns whether debug mode is enabled via the query paramater
+	 *
+	 * @return bool
+	 */
+	public static function is_debug_mode_enabled() {
+		return ( get_option( 'termageddon_usercentrics_location_debug', false ) ? true : false );
+
+	}
 
 	/**
 	 * Quick debug message to administrators.
@@ -425,12 +495,16 @@ class Termageddon_Usercentrics {
 	 * @return void
 	 */
 	public static function debug( ...$msg ) {
-		if ( current_user_can( 'administrator' ) ) {
-			echo '<div class="error"><pre>' . json_encode( $msg, JSON_PRETTY_PRINT ) . '</pre></div>';
+		if ( self::is_debug_mode_enabled() ) {
+			// Display message on frontend.
+			// echo '<div class="error"><pre>' . wp_json_encode( $msg, JSON_PRETTY_PRINT ) . '</pre></div>';.
+
+			// Display message in browser console.
+			echo '<script>
+				console.log(\'TERMAGEDDON USERCENTRICS\', `' . wp_json_encode( $msg, JSON_PRETTY_PRINT ) . '`);
+			</script>';
 		}
 	}
-
-
 
 	/**
 	 * Lookup IP Address and returns an object with various information included.
@@ -440,19 +514,9 @@ class Termageddon_Usercentrics {
 	 */
 	public static function lookup_ip_address( string $ip_address = '' ) {
 
+		// By default, look at the current visitor's IP address.
 		if ( empty( $ip_address ) ) {
-			$ip_address = self::get_ip_address();
-		}
-
-		// Localhost Test IP Address.
-		if ( '::1' === $ip_address && isset( $_GET['termageddon-usercentrics-debug'] ) && current_user_can( 'administrator' ) ) {
-			$ip_address = '198.255.11.211'; // Colorado.
-			// $ip_address = '149.142.201.252'; // California.
-			// $ip_address = '24.51.224.0'; // Canada.
-			// $ip_address = '2.111.255.255'; // Denmark.
-			// $ip_address = '217.61.20.213'; // England.
-			// $ip_address = '89.241.3.226'; // Wales.
-			// $ip_address = '194.177.63.255'; // France.
+			$ip_address = self::get_processed_ip_address();
 		}
 
 		$city    = null;
@@ -462,7 +526,7 @@ class Termageddon_Usercentrics {
 		// If Email is not in blacklist, try to calculate geo ip location.
 		if ( '::1' !== $ip_address ) {
 			// Check for cached location via cookie, or check the geo ip database if no cookie found.
-			if ( isset( $_COOKIE['tu-geoip'] ) && ! isset( $_GET['termageddon-usercentrics-debug'] ) ) {
+			if ( isset( $_COOKIE['tu-geoip'] ) && ! self::is_debug_mode_enabled() ) {
 				@list('city' => $city, 'state' => $state, 'country' => $country) = json_decode( sanitize_text_field( wp_unslash( $_COOKIE['tu-geoip'] ) ), true );
 
 			} else {
@@ -501,8 +565,8 @@ class Termageddon_Usercentrics {
 				} catch ( \Throwable $th ) {
 					// Error with GEO IP.
 					// Display it IF debug via GET is enabled and administrator.
-					if ( current_user_can( 'administrator' ) && isset( $_GET['termageddon-usercentrics-debug'] ) ) {
-						echo '<div class="error"><pre>' . esc_html( $th->getMessage() ) . '</pre></div>';
+					if ( current_user_can( 'administrator' ) || self::is_debug_mode_enabled() ) {
+						self::debug( 'Error Calculating Location', $th->getMessage() );
 					}
 				}
 			}
@@ -518,6 +582,20 @@ class Termageddon_Usercentrics {
 	}
 
 
+	/**
+	 * Returns the human readable location of the current location
+	 *
+	 * @return string  */
+	public static function get_location_displayname() {
+		list('city' => $city, 'state' => $state, 'country' => $country) = self::lookup_ip_address();
+
+		if ( empty( $city ) && empty( $state ) && empty( $country ) ) {
+			return 'Unknown';
+		}
+
+		return trim( ( ! empty( $city ) ? $city . ', ' : '' ) . ( ! empty( $state ) ? $state . ' ' : '' ) . ( ! empty( $country ) ? $country . '' : '' ) );
+	}
+
 	/** Identifies if any geoip location is enabled.
 	 *
 	 * @return bool
@@ -530,7 +608,6 @@ class Termageddon_Usercentrics {
 		return ( $show_in_eu || $show_in_uk || $show_in_canada || $show_in_california );
 	}
 
-
 	/**
 	 * Helper method to identify if the user is located in Colorado.
 	 *
@@ -540,7 +617,6 @@ class Termageddon_Usercentrics {
 		return ( null === $state || 'Colorado' === $state );
 
 	}
-
 
 	/**
 	 * Helper method to identify if the user is located in California.
@@ -552,7 +628,6 @@ class Termageddon_Usercentrics {
 
 	}
 
-
 	/**
 	 * Helper method to identify if the user is located in California.
 	 *
@@ -562,7 +637,6 @@ class Termageddon_Usercentrics {
 		return ( null === $country || 'Canada' === $country );
 
 	}
-
 
 	/**
 	 * Helper method to identify if the user is located in California.

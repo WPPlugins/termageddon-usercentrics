@@ -110,12 +110,20 @@ class Termageddon_Usercentrics_Public {
 		}
 
 		// Debug Display to identify locations.
-		if ( isset( $_GET['termageddon-usercentrics-debug'] ) && Termageddon_Usercentrics::is_geoip_enabled() ) {
+		if ( Termageddon_Usercentrics::is_geoip_enabled() || Termageddon_Usercentrics::is_debug_mode_enabled() ) {
+			list('city' => $city, 'state' => $state, 'country' => $country) = Termageddon_Usercentrics::lookup_ip_address();
+
+			// Output debug message to console.
 			Termageddon_Usercentrics::debug(
-				Termageddon_Usercentrics::is_located_in_eu() ? 'EU' : '-',
-				Termageddon_Usercentrics::is_located_in_uk() ? 'UK' : '-',
-				Termageddon_Usercentrics::is_located_in_canada() ? 'CANADA' : '-',
-				Termageddon_Usercentrics::is_located_in_california() ? 'CALIFORNIA' : '-',
+				'IP Address: ' . Termageddon_Usercentrics::get_processed_ip_address(),
+				'City: ' . ( $city ?? 'Unknown' ),
+				'State: ' . ( $state ?? 'Unknown' ),
+				'Country: ' . ( $country ?? 'Unknown' ),
+				'--',
+				'Located in EU?: ' . ( Termageddon_Usercentrics::is_located_in_eu() ? 'Yes' : 'No' ),
+				'Located in UK?: ' . ( Termageddon_Usercentrics::is_located_in_uk() ? 'Yes' : 'No' ),
+				'Located in Canada?: ' . ( Termageddon_Usercentrics::is_located_in_canada() ? 'Yes' : 'No' ),
+				'Located in California?: ' . ( Termageddon_Usercentrics::is_located_in_california() ? 'Yes' : 'No' ),
 			);
 		}
 
