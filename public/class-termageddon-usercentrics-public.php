@@ -80,6 +80,40 @@ class Termageddon_Usercentrics_Public {
 	}
 
 	/**
+	 * Register the scripts for the public area.
+	 *
+	 * @since    1.0.4
+	 */
+	public function enqueue_scripts() {
+
+		// Load AJAX Mode scripts.
+		if ( Termageddon_Usercentrics::is_ajax_mode_enabled() ) {
+			wp_enqueue_script( $this->plugin_name . '_ajax', plugin_dir_url( __FILE__ ) . 'js/termageddon-usercentrics-ajax.min.js', array( 'jquery' ), $this->version );
+
+			// Load ajax params for nonce.
+			$nonce    = wp_create_nonce( $this->plugin_name . '_ajax_nonce' );
+			$location = get_query_var( 'termageddon-usercentrics-debug' );
+
+			$data = array(
+				'ajax_url'    => admin_url( 'admin-ajax.php' ),
+				'nonce'       => $nonce,
+				'nonce_title' => $this->plugin_name . '_ajax_nonce',
+				'debug'       => Termageddon_Usercentrics::is_debug_mode_enabled() ? 'true' : 'false',
+			);
+			if ( ! empty( $location ) ) {
+				$data['location'] = $location;
+			}
+
+			wp_localize_script(
+				$this->plugin_name . '_ajax',
+				'termageddon_usercentrics_obj',
+				$data
+			);
+		}
+	}
+
+
+	/**
 	 * Dynamically hide the termageddon script if termageddon should be disabled.
 	 *
 	 * @return void
@@ -99,9 +133,7 @@ class Termageddon_Usercentrics_Public {
 
 
 	/**
-	 * Dynamically hide or show the termageddon script based on settings
-	 *
-	 * @return void
+	 * Dynamically hide or show the termageddon script based on settings. Outputs directly to script tag.
 	 */
 	public function build_termageddon_script() {
 		$script = get_option( 'termageddon_usercentrics_embed_code' );
@@ -110,7 +142,10 @@ class Termageddon_Usercentrics_Public {
 		}
 
 		// Debug Display to identify locations.
-		if ( Termageddon_Usercentrics::is_geoip_enabled() || Termageddon_Usercentrics::is_debug_mode_enabled() ) {
+		if ( ( Termageddon_Usercentrics::is_geoip_enabled() || Termageddon_Usercentrics::is_debug_mode_enabled() )
+				&&
+				! Termageddon_Usercentrics::is_ajax_mode_enabled()
+			) {
 			list('city' => $city, 'state' => $state, 'country' => $country) = Termageddon_Usercentrics::lookup_ip_address();
 
 			// Output debug message to console.
@@ -124,6 +159,9 @@ class Termageddon_Usercentrics_Public {
 				'Located in UK?: ' . ( Termageddon_Usercentrics::is_located_in_uk() ? 'Yes' : 'No' ),
 				'Located in Canada?: ' . ( Termageddon_Usercentrics::is_located_in_canada() ? 'Yes' : 'No' ),
 				'Located in California?: ' . ( Termageddon_Usercentrics::is_located_in_california() ? 'Yes' : 'No' ),
+				'--',
+				'Geo-Location Mode?: ' . ( Termageddon_Usercentrics::is_geoip_enabled() ? 'Yes' : 'No' ),
+				'AJAX Mode?: ' . ( Termageddon_Usercentrics::is_ajax_mode_enabled() ? 'Yes' : 'No' ),
 			);
 		}
 
@@ -142,36 +180,14 @@ class Termageddon_Usercentrics_Public {
 			return self::disable_termageddon_script();
 		}
 
-		if ( Termageddon_Usercentrics::is_geoip_enabled() ) {
-			$show_in_eu         = get_option( 'termageddon_usercentrics_show_in_eu', false ) ? true : false;
-			$show_in_uk         = get_option( 'termageddon_usercentrics_show_in_uk', false ) ? true : false;
-			$show_in_canada     = get_option( 'termageddon_usercentrics_show_in_canada', false ) ? true : false;
-			$show_in_california = get_option( 'termageddon_usercentrics_show_in_california', false ) ? true : false;
+		if ( Termageddon_Usercentrics::is_geoip_enabled() && ! Termageddon_Usercentrics::is_ajax_mode_enabled() && Termageddon_Usercentrics::should_hide_due_to_location() ) {
+			return self::disable_termageddon_script();
+		}
 
-			// Hide if all of the rules come back negative for specific locations.
-			$located_in_eu         = Termageddon_Usercentrics::is_located_in_eu();
-			$located_in_uk         = Termageddon_Usercentrics::is_located_in_uk();
-			$located_in_canada     = Termageddon_Usercentrics::is_located_in_canada();
-			$located_in_california = Termageddon_Usercentrics::is_located_in_california();
-
-			// If not in any applicable zones, hide cookie consent.
-			if ( ! $located_in_eu && ! $located_in_uk && ! $located_in_canada && ! $located_in_california ) {
-				return self::disable_termageddon_script();
-			}
-
-			// Based on where you are located, check the location.
-			if ( $located_in_eu && ! $show_in_eu ) {
-				return self::disable_termageddon_script();
-			}
-			if ( $located_in_uk && ! $show_in_uk ) {
-				return self::disable_termageddon_script();
-			}
-			if ( $located_in_canada && ! $show_in_canada ) {
-				return self::disable_termageddon_script();
-			}
-			if ( $located_in_california && ! $show_in_california ) {
-				return self::disable_termageddon_script();
-			}
+		if ( Termageddon_Usercentrics::is_geoip_enabled() && Termageddon_Usercentrics::is_ajax_mode_enabled() ) {
+			$script .= '<script type="application/javascript">
+			var UC_UI_SUPPRESS_CMP_DISPLAY=true;
+		  </script>';
 		}
 
 		// Output to HTML HEAD.

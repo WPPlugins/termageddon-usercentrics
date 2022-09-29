@@ -4,7 +4,7 @@ Donate link: https://termageddon.com
 Tags: termageddon, cookie, consent, embed
 Requires at least: 3.0.1
 Tested up to: 6.0.2
-Stable tag: 1.1.4
+Stable tag: 1.2.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -18,9 +18,15 @@ This plugin also allows for only showing the consent solution if the user is log
 
 As of v1.1.0, the plugin can use the [MaxMind GeoLite2](https://dev.maxmind.com/geoip/geolite2-free-geolocation-data?lang=en) library to automatically estimate the location of your site's users. Based on that location, the consent solution can only be shown if necessary to that end-user.
 
+As of v1.2.0, the plugin can check the visitor's location via AJAX to allow the website to still be cached for speed, while also ensuring accurate results for displaying the consent widget.
+
 **Please note**: When GeoIP is enabled, you will be collecting IP addresses for the purposes of determining which cookie consent solution (or lack thereof) to provide to each website visitor (CCPA cookie consent, GDPR cookie consent, UK DPA consent or none), based on their location. A cookie will then be placed on the user's browser to log their session, which helps improve page load speed when the user visits other pages on the website. You should ensure that you are in compliance with all applicable privacy laws prior to installing this plugin (or any other technologies on your website). To opt out of this feature, keep all GeoIP checkboxes unchecked.
 
 == Changelog ==
+
+= 1.2.0 =
+
+-   Implemented AJAX caching method for geolocation to allow support for various website caching systems.
 
 = 1.1.4 =
 

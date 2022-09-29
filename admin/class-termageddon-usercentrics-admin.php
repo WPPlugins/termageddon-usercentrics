@@ -229,6 +229,7 @@ class Termageddon_Usercentrics_Admin {
 			array( &$this, 'settings_location_html' ), // callback function (if needed).
 			'termageddon-usercentrics' // page slug.
 		);
+
 		// Show only in EU.
 		add_settings_field(
 			'termageddon_usercentrics_show_in_eu',
@@ -301,21 +302,52 @@ class Termageddon_Usercentrics_Admin {
 			'' // sanitization function.
 		);
 
+		// Enable Geolocation AJAX Mode.
+		add_settings_field(
+			'termageddon_usercentrics_location_spacer',
+			'<small>' . esc_html__( 'Geo-Location Settings', 'termageddon-usercentrics' ) . '</small>',
+			function() {}, // function which prints the field.
+			'termageddon-usercentrics', // page slug.
+			'termageddon_usercentrics_section_location_settings', // section ID.
+			array()
+		);
+
 		// Enable Geolocation Debug Mode.
 		add_settings_field(
-			'termageddon_usercentrics_geolocation_debug',
+			'termageddon_usercentrics_location_debug',
 			__( 'Enable location logging', 'termageddon-usercentrics' ),
 			array( &$this, 'location_debug_html' ), // function which prints the field.
 			'termageddon-usercentrics', // page slug.
 			'termageddon_usercentrics_section_location_settings', // section ID.
 			array(
-				'label_for' => 'termageddon_usercentrics_location_debug',
+				'label_for'   => 'termageddon_usercentrics_location_debug',
+				'description' => __( 'When geolocation and this option are enabled, the visitor\'s location is also logged to the browser console allowing you to better view and troubleshoot.', 'termageddon-usercentrics' ),
+
 			)
 		);
 
 		register_setting(
 			'termageddon_usercentrics_settings', // settings group name.
 			'termageddon_usercentrics_location_debug', // option name.
+			'' // sanitization function.
+		);
+
+		// Enable Geolocation AJAX Mode.
+		add_settings_field(
+			'termageddon_usercentrics_location_ajax',
+			__( 'Enable page caching support via AJAX', 'termageddon-usercentrics' ),
+			array( &$this, 'location_ajax_html' ), // function which prints the field.
+			'termageddon-usercentrics', // page slug.
+			'termageddon_usercentrics_section_location_settings', // section ID.
+			array(
+				'label_for'   => 'termageddon_usercentrics_location_ajax',
+				'description' => __( 'When geolocation and this option are enabled, the visitor\'s location is checked via javascript to allow support for page caching.', 'termageddon-usercentrics' ),
+			)
+		);
+
+		register_setting(
+			'termageddon_usercentrics_settings', // settings group name.
+			'termageddon_usercentrics_location_ajax', // option name.
 			'' // sanitization function.
 		);
 
@@ -326,50 +358,79 @@ class Termageddon_Usercentrics_Admin {
 	 *
 	 * @param string $area - The option name/location you are building the checkbox for.
 	 * @param string $prefix - The prefix to the option.
+	 * @param array  $args The arguments provided by the add_settings_field() method.
 	 * @return void
 	 */
-	private static function generate_checkbox( string $area, string $prefix = 'show_in' ) {
+	private static function generate_checkbox( string $area, string $prefix = 'show_in', array $args = array() ) {
 		$option_name = 'termageddon_usercentrics_' . $prefix . '_' . $area;
 
-		$is_checked = get_option( $option_name, false ) ? true : false;
+		// Options.
+		$default     = ( isset( $args['default'] ) ? $args['default'] : false );
+		$tip         = ( isset( $args['tip'] ) ? $args['tip'] : null );
+		$description = ( isset( $args['description'] ) ? $args['description'] : null );
+
+		// Is the option currently active?
+		$is_checked = get_option( $option_name, $default ) ? true : false;
 
 		echo '<input class="termageddon-checkbox" type="checkbox" id="' . esc_attr( $option_name ) . '" name="' . esc_attr( $option_name ) . '" value="1" ' . checked( 1, $is_checked, false ) . ' />';
+
+		if ( $tip ) {
+			echo '<b class="wntip" data-title="' . esc_attr( $tip ) . '"> ? </b>';
+		}
+		if ( $description ) {
+			echo '<p>' . esc_html( $description ) . '</p>';
+		}
+
 	}
 
 	/**
 	 * The HTML field for the admin page for the checkbox.
 	 *
+	 * @param array $args The arguments provided by the add_settings_field() method.
 	 * @return void
 	 */
-	public function disable_for_logged_in_html() {
-		self::generate_checkbox( 'logged_in', 'disable' );
+	public function disable_for_logged_in_html( array $args ) {
+		self::generate_checkbox( 'logged_in', 'disable', $args );
 	}
 
 	/**
 	 * The HTML field for the editor disable checkbox.
 	 *
+	 * @param array $args The arguments provided by the add_settings_field() method.
 	 * @return void
 	 */
-	public function disable_for_editor_html() {
-		self::generate_checkbox( 'editor', 'disable' );
+	public function disable_for_editor_html( array $args ) {
+		self::generate_checkbox( 'editor', 'disable', $args );
 	}
 
 	/**
 	 * The HTML field for the admin disable checkbox.
 	 *
+	 * @param array $args The arguments provided by the add_settings_field() method.
 	 * @return void
 	 */
-	public function disable_for_admin_html() {
-		self::generate_checkbox( 'admin', 'disable' );
+	public function disable_for_admin_html( array $args ) {
+		self::generate_checkbox( 'admin', 'disable', $args );
 	}
 
 	/**
-	 * The HTML field for the admin disable checkbox.
+	 * The HTML field for the logging checkbox.
 	 *
+	 * @param array $args The arguments provided by the add_settings_field() method.
 	 * @return void
 	 */
-	public function location_debug_html() {
-		self::generate_checkbox( 'debug', 'location' );
+	public function location_debug_html( array $args ) {
+		self::generate_checkbox( 'debug', 'location', $args );
+	}
+	/**
+	 * The HTML field for the ajax mode checkbox.
+	 *
+	 * @param array $args The arguments provided by the add_settings_field() method.
+	 * @return void
+	 */
+	public function location_ajax_html( array $args ) {
+		$args['default'] = true;
+		self::generate_checkbox( 'ajax', 'location', $args );
 	}
 
 	/**
@@ -453,7 +514,7 @@ class Termageddon_Usercentrics_Admin {
 				esc_html__( 'When you enable any of the following options, you will be collecting IP addresses for the purposes of determining which cookie consent solution (or lack thereof) to provide to each website visitor (CCPA cookie consent, GDPR cookie consent, UK DPA consent or none), based on their location. A cookie will then be placed on the user\'s browser to log their session, which helps improve page load speed when the user visits other pages on the website. You should ensure that you are in compliance with all applicable privacy laws prior to installing this plugin (or any other technologies on your website).', 'termageddon-usercentrics' ) .
 			'</p>';
 
-			echo '<p>' . esc_html__( 'If you are experiencing issues or unexpected behavior, toggle the "Enable Location Logging" option. When enabled, the visitor\'s location is also logged to the browser\'s console allowing you to view and troubleshoot the location. Please contact our support if you have any questions with this option.', 'termageddon-usercentrics' ) . '</p>';
+			echo '<p>' . esc_html__( 'If you are experiencing issues or unexpected behavior, toggle the "Enable Location Logging" option. When enabled, the visitor\'s location is also logged to the browser\'s console allowing you to view and troubleshoot. Please contact our support if you have any questions with this option.', 'termageddon-usercentrics' ) . '</p>';
 
 	}
 

@@ -60,14 +60,6 @@ class Termageddon_Usercentrics {
 	protected $version;
 
 	/**
-	 * The maxmind API Key to download new versions.
-	 *
-	 * @since    1.0.0
-	 * @var      string    $maxmind_license_key    The current version of the plugin.
-	 */
-	private static $maxmind_license_key = 'OmTW818DPJFkIL1S';
-
-	/**
 	 * Define the core functionality of the plugin.
 	 *
 	 * Set the plugin name and the plugin version that can be used throughout the plugin.
@@ -212,6 +204,10 @@ class Termageddon_Usercentrics {
 		// Register Settings.
 		$this->loader->add_action( 'admin_init', $plugin_admin, 'register_embed_option' );
 		$this->loader->add_action( 'admin_init', $plugin_admin, 'register_settings_option' );
+
+		// If AJAX Mode is enabled, load geolocation ajax actions.
+		$this->loader->add_action( 'wp_ajax_uc_geolocation_lookup', $this, 'geolocation_lookup_ajax' );
+		$this->loader->add_action( 'wp_ajax_nopriv_uc_geolocation_lookup', $this, 'geolocation_lookup_ajax' );
 	}
 
 	/**
@@ -225,12 +221,15 @@ class Termageddon_Usercentrics {
 
 		$plugin_public = new Termageddon_Usercentrics_Public( $this->get_plugin_name(), $this->get_version() );
 
-		// $this->loader->add_action( 'wp_enqueue_scripts', $plugin_public, 'enqueue_styles' );
-		// $this->loader->add_action( 'wp_enqueue_scripts', $plugin_public, 'enqueue_scripts' );
+		$this->loader->add_action( 'wp_enqueue_scripts', $plugin_public, 'enqueue_scripts' );
 
 		if ( self::is_geoip_enabled() ) {
 			$this->loader->add_action( 'init', $this, 'lookup_ip_address' );
+
 		}
+		// If AJAX Mode is enabled, load geolocation ajax actions.
+		$this->loader->add_action( 'wp_ajax_uc_geolocation_lookup', $this, 'geolocation_lookup_ajax' );
+		$this->loader->add_action( 'wp_ajax_nopriv_uc_geolocation_lookup', $this, 'geolocation_lookup_ajax' );
 
 		$this->loader->add_action( 'wp_head', $plugin_public, 'build_termageddon_script', 1 );
 	}
@@ -301,7 +300,7 @@ class Termageddon_Usercentrics {
 	/**
 	 * Setup the debug variable to support the debug variable.
 	 *
-	 * @param mixed $vars
+	 * @param mixed $vars the filters that already exist.
 	 * @return mixed
 	 */
 	public static function add_query_debug_filter( $vars ) {
@@ -338,49 +337,58 @@ class Termageddon_Usercentrics {
 	 * Plugin URI: https://wordpress.org/plugins/geotargeting/
 	 * License: GNU 2
 	 *
-	 * @return void
+	 * @return bool
 	 */
 	private static function download_maxmind_db() {
+		require_once ABSPATH . 'wp-admin/includes/file.php';
 		$path = self::get_maxmind_db_path();
 
-		require_once ABSPATH . 'wp-admin/includes/file.php';
-
-		$url = 'https://download.maxmind.com/app/geoip_download?edition_id=GeoLite2-City&license_key=' . self::$maxmind_license_key . '&suffix=tar.gz';
+		$file_needs_extraction = false;
+		$url                   = 'https://termageddon.ams3.cdn.digitaloceanspaces.com/GeoLite2-City.mmdb';
 
 		$tmp_database_path = download_url( $url );
 
 		if ( ! is_wp_error( $tmp_database_path ) ) {
-
 			try {
+
 				$upload_dir = wp_upload_dir();
 				$database   = wp_basename( $path );
 				$dest_path  = trailingslashit( dirname( $path ) ) . $database;
 
-				// Extract files with PharData. Tool built into PHP since 5.3.
-				$file = new PharData( $tmp_database_path ); // phpcs:ignore PHPCompatibility.PHP.NewClasses.phardataFound
-
-				$file_path = trailingslashit( $file->current()->getFileName() ) . $database;
-
-				// Extract under uploads directory.
-				$file->extractTo( $upload_dir['basedir'], $file_path, true );
-
-				// Remove old database.
+				// Remove old database to ensure it is up to date.
 				@unlink( $dest_path ); // phpcs:ignore Generic.PHP.NoSilencedErrors.Discouraged, WordPress.VIP.FileSystemWritesDisallow.file_ops_unlink
 
-				// Copy database and delete tmp directories.
-				@rename( trailingslashit( $upload_dir['basedir'] ) . $file_path, $dest_path ); // phpcs:ignore Generic.PHP.NoSilencedErrors.Discouraged, WordPress.VIP.FileSystemWritesDisallow.file_ops_rename
+				if ( $file_needs_extraction ) {
+					// Extract files with PharData. Tool built into PHP since 5.3.
+					$file = new PharData( $tmp_database_path ); // phpcs:ignore PHPCompatibility.PHP.NewClasses.phardataFound
 
-				@rmdir( trailingslashit( $upload_dir['basedir'] ) . $file->current()->getFileName() ); // phpcs:ignore Generic.PHP.NoSilencedErrors.Discouraged, WordPress.VIP.FileSystemWritesDisallow.directory_rmdir
-				// Set correct file permission.
+					$file_path = trailingslashit( $file->current()->getFileName() ) . $database;
 
+					// Extract under uploads directory.
+					$file->extractTo( $upload_dir['basedir'], $file_path, true );
+
+					// Copy database and delete tmp directories.
+					@rename( trailingslashit( $upload_dir['basedir'] ) . $file_path, $dest_path ); // phpcs:ignore Generic.PHP.NoSilencedErrors.Discouraged, WordPress.VIP.FileSystemWritesDisallow.file_ops_rename
+
+					@rmdir( trailingslashit( $upload_dir['basedir'] ) . $file->current()->getFileName() ); // phpcs:ignore Generic.PHP.NoSilencedErrors.Discouraged, WordPress.VIP.FileSystemWritesDisallow.directory_rmdir
+					// Set correct file permission.
+				} else {
+					// Copy new database and delete tmp directories.
+					@rename( $tmp_database_path, $dest_path ); // phpcs:ignore Generic.PHP.NoSilencedErrors.Discouraged, WordPress.VIP.FileSystemWritesDisallow.file_ops_rename
+				}
+
+				// Ensure permissions are correct for downloaded file.
 				@chmod( $dest_path, 0644 ); // phpcs:ignore Generic.PHP.NoSilencedErrors.Discouraged, WordPress.VIP.FileSystemWritesDisallow.chmod_chmod
 
+				// Remove temp downloaded file.
+				@unlink( $tmp_database_path ); // phpcs:ignore Generic.PHP.NoSilencedErrors.Discouraged, WordPress.VIP.FileSystemWritesDisallow.file_ops_unlink
+
+				return file_exists( $dest_path ) && is_readable( $dest_path );
 			} catch ( Exception $e ) {
 				print_r( $e->getMessage() );
 			}
-
-			@unlink( $tmp_database_path ); // phpcs:ignore Generic.PHP.NoSilencedErrors.Discouraged, WordPress.VIP.FileSystemWritesDisallow.file_ops_unlink
 		}
+		return false;
 	}
 
 
@@ -523,12 +531,13 @@ class Termageddon_Usercentrics {
 		$state   = null;
 		$country = null;
 
+		$cookie_title = self::get_cookie_title();
+
 		// If Email is not in blacklist, try to calculate geo ip location.
 		if ( '::1' !== $ip_address ) {
 			// Check for cached location via cookie, or check the geo ip database if no cookie found.
-			if ( isset( $_COOKIE['tu-geoip'] ) && ! self::is_debug_mode_enabled() ) {
-				@list('city' => $city, 'state' => $state, 'country' => $country) = json_decode( sanitize_text_field( wp_unslash( $_COOKIE['tu-geoip'] ) ), true );
-
+			if ( isset( $_COOKIE[ $cookie_title ] ) && ! self::is_debug_mode_enabled() ) {
+				@list('city' => $city, 'state' => $state, 'country' => $country) = json_decode( sanitize_text_field( wp_unslash( $_COOKIE[ $cookie_title ] ) ), true );
 			} else {
 				// Validate Database && download database if needed.
 				self::verify_maxmind_database();
@@ -552,14 +561,17 @@ class Termageddon_Usercentrics {
 					// If able to, set cookie to allow future page loads to simply use the cookie for processing.
 					if ( ! headers_sent() ) {
 						setcookie(
-							'tu-geoip',
+							$cookie_title,
 							wp_json_encode(
 								array(
 									'city'    => $city,
 									'state'   => $state,
 									'country' => $country,
 								)
-							)
+							),
+							0,
+							COOKIEPATH,
+							COOKIE_DOMAIN
 						);
 					}
 				} catch ( \Throwable $th ) {
@@ -579,6 +591,15 @@ class Termageddon_Usercentrics {
 			'country' => $country,
 		);
 
+	}
+
+
+	/**
+	 * Returns the current cookie title for us with geoip services.
+	 *
+	 * @return string  */
+	public static function get_cookie_title() {
+		return 'tu-geoip' . ( wp_doing_ajax() ? '-ajax' : '' );
 	}
 
 
@@ -689,6 +710,150 @@ class Termageddon_Usercentrics {
 	public static function is_located_in_uk() {
 		list( 'country' => $country ) = self::lookup_ip_address();
 		return ( null === $country || 'United Kingdom' === $country );
+
+	}
+
+
+	/**
+	 * Check the geolocation settings, and decide if the widget should be hidden.
+	 *
+	 * @return bool  */
+	public static function should_hide_due_to_location() {
+		$show_in_eu         = get_option( 'termageddon_usercentrics_show_in_eu', false ) ? true : false;
+		$show_in_uk         = get_option( 'termageddon_usercentrics_show_in_uk', false ) ? true : false;
+		$show_in_canada     = get_option( 'termageddon_usercentrics_show_in_canada', false ) ? true : false;
+		$show_in_california = get_option( 'termageddon_usercentrics_show_in_california', false ) ? true : false;
+
+		// Hide if all of the rules come back negative for specific locations.
+		$located_in_eu         = self::is_located_in_eu();
+		$located_in_uk         = self::is_located_in_uk();
+		$located_in_canada     = self::is_located_in_canada();
+		$located_in_california = self::is_located_in_california();
+
+		// If not in any applicable zones, hide cookie consent.
+		if ( ! $located_in_eu && ! $located_in_uk && ! $located_in_canada && ! $located_in_california ) {
+			return true;
+		}
+
+		// Based on where you are located, check the location.
+		if ( $located_in_eu && ! $show_in_eu ) {
+			return true;
+		}
+		if ( $located_in_uk && ! $show_in_uk ) {
+			return true;
+		}
+		if ( $located_in_canada && ! $show_in_canada ) {
+			return true;
+		}
+		if ( $located_in_california && ! $show_in_california ) {
+			return true;
+		}
+
+		return false;
+	}
+
+
+	// ================================= //
+	// ======== AJAX MODE LOGIC ======== //
+	// ================================= //
+
+
+	/**
+	 * Verifies if ajax mode is enabled to check user location via AJAX instead of on page load.
+	 *
+	 * Returns false if geoip is not enabled or ajax mode is not enabled.
+	 *
+	 * @return bool  */
+	public static function is_ajax_mode_enabled() {
+		if ( ! self::is_geoip_enabled() ) {
+			return false;
+		}
+
+		return get_option( 'termageddon_usercentrics_location_ajax', true ) ? true : false;
+
+	}
+
+	/**
+	 * Build ajax data response.
+	 *
+	 * @return array  */
+	public static function build_ajax_response() {
+		$show_in_eu         = get_option( 'termageddon_usercentrics_show_in_eu', false ) ? true : false;
+		$show_in_uk         = get_option( 'termageddon_usercentrics_show_in_uk', false ) ? true : false;
+		$show_in_canada     = get_option( 'termageddon_usercentrics_show_in_canada', false ) ? true : false;
+		$show_in_california = get_option( 'termageddon_usercentrics_show_in_california', false ) ? true : false;
+
+		// Hide if all of the rules come back negative for specific locations.
+		$located_in_eu         = self::is_located_in_eu();
+		$located_in_uk         = self::is_located_in_uk();
+		$located_in_canada     = self::is_located_in_canada();
+		$located_in_california = self::is_located_in_california();
+
+		$ip_address = self::get_processed_ip_address();
+
+		// Lookup IP Address or pull from Cookie.
+		list('city' => $city, 'state' => $state, 'country' => $country) = self::lookup_ip_address( $ip_address );
+
+		// Output debug message to console.
+		$result = array(
+			'hide' => self::should_hide_due_to_location(),
+		);
+
+		if ( self::is_debug_mode_enabled() ) {
+			$result['ipAddress']    = $ip_address;
+			$result['city']         = ( $city ?? 'Unknown' );
+			$result['state']        = ( $state ?? 'Unknown' );
+			$result['country']      = ( $country ?? 'Unknown' );
+			$result['inEU']         = $located_in_eu;
+			$result['inUK']         = $located_in_uk;
+			$result['inCanada']     = $located_in_canada;
+			$result['inCalifornia'] = $located_in_california;
+		}
+
+		return $result;
+	}
+
+	/**
+	 * The admin-ajax hook to handle lookups via ajax via AJAX to bypass cache.
+	 * Expects `nonce` being passed in
+	 *
+	 * @return void  */
+	public function geolocation_lookup_ajax() {
+		header( 'Content-Type: application/json; charset=utf-8' );
+
+		$result = function( bool $success, string $message = '', array $data = null ) {
+			$result_array = array(
+				'success' => $success,
+			);
+
+			if ( '' !== $message ) {
+				$result_array['message'] = $message;
+			}
+
+			if ( null !== $data ) {
+				$result_array['data'] = $data;
+			}
+
+			echo wp_json_encode( $result_array );
+			wp_die();
+		};
+
+		// If nonce is not provided, or is invalid.
+		if ( ! isset( $_REQUEST['nonce'] ) ) {
+			$result( false, 'Invalid Request' );
+		}
+		if ( isset( $_REQUEST['nonce'] ) && ! wp_verify_nonce( sanitize_key( $_REQUEST['nonce'] ), $this->plugin_name . '_ajax_nonce' ) ) {
+			$result( false, 'Unauthorized' );
+		}
+
+		// Check for Location Override.
+		if ( isset( $_REQUEST['location'] ) ) {
+			set_query_var( 'termageddon-usercentrics-debug', sanitize_text_field( wp_unslash( $_REQUEST['location'] ) ) );
+		}
+
+		$result( true, '', self::build_ajax_response() );
+
+		$result( false, 'Unknown error has occurred' );
 
 	}
 
