@@ -1,5 +1,6 @@
 const tuCookieHideName = "tu-geoip-hide";
 const tuDebug = termageddon_usercentrics_obj.debug === "true";
+const tuPSLHide = termageddon_usercentrics_obj["psl_hide"] === "true";
 
 if (tuDebug) console.log("UC: AJAX script initialized");
 
@@ -24,19 +25,20 @@ window.addEventListener("UC_UI_INITIALIZED", function () {
 		if (!hide) {
 			if (tuDebug) console.log("UC: Showing consent widget");
 			//Show Consent Options
-			jQuery(
-				"div#usercentrics-root, #usercentrics-psl, .usercentrics-psl"
-			).show();
+			if (tuPSLHide)
+				jQuery("#usercentrics-psl, .usercentrics-psl").show();
+
+			jQuery("div#usercentrics-root").show();
 
 			if (!UC_UI.isConsentRequired()) return UC_UI.closeCMP();
 			return UC_UI.showFirstLayer();
 		} else {
 			if (tuDebug) console.log("UC: Hiding consent widget");
 			//Hide Consent Options
-			//Hide Consent Options
-			jQuery(
-				"div#usercentrics-root, #usercentrics-psl, .usercentrics-psl"
-			).hide();
+			if (tuPSLHide)
+				jQuery("#usercentrics-psl, .usercentrics-psl").hide();
+
+			jQuery("div#usercentrics-root").hide();
 			//Check for already acceptance.
 			if (UC_UI.areAllConsentsAccepted()) return;
 		}

@@ -4,7 +4,7 @@ Donate link: https://termageddon.com
 Tags: termageddon, cookie, consent, embed
 Requires at least: 3.0.1
 Tested up to: 6.0.2
-Stable tag: 1.2.0
+Stable tag: 1.2.1
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -20,9 +20,18 @@ As of v1.1.0, the plugin can use the [MaxMind GeoLite2](https://dev.maxmind.com/
 
 As of v1.2.0, the plugin can check the visitor's location via AJAX to allow the website to still be cached for speed, while also ensuring accurate results for displaying the consent widget.
 
+If you wish to place a privacy settings link in the footer or anywhere else, you can use the [uc-privacysettings] shortcode.
+
 **Please note**: When GeoIP is enabled, you will be collecting IP addresses for the purposes of determining which cookie consent solution (or lack thereof) to provide to each website visitor (CCPA cookie consent, GDPR cookie consent, UK DPA consent or none), based on their location. A cookie will then be placed on the user's browser to log their session, which helps improve page load speed when the user visits other pages on the website. You should ensure that you are in compliance with all applicable privacy laws prior to installing this plugin (or any other technologies on your website). To opt out of this feature, keep all GeoIP checkboxes unchecked.
 
 == Changelog ==
+
+= 1.2.1 =
+
+-   [ADD] Added Privacy Settings Link shortcode and toggleability to ensure it does not dissapear unless you want it to.
+-   [CHANGE] Implemented tabs to improve usability and cleanliness of the dashboard.
+-   [CHANGE] Implemented new UI to allow easier navigation and understanding how the options work.
+-   [CHANGE] Improved frontend to ensure incompatible options are automatically updated.
 
 = 1.2.0 =
 

@@ -165,6 +165,21 @@ class Termageddon_Usercentrics {
 		// Register action to verify the database to allow the cron jobs to work.
 		$this->loader->add_action( 'termageddon_usercentrics_maxmind_download', $this, 'verify_maxmind_database' );
 
+		// Add PSL shortcode.
+		add_shortcode(
+			'uc-privacysettings',
+			function( $atts ) {
+				$a = shortcode_atts(
+					array(
+						'text' => 'Privacy Settings',
+					),
+					$atts
+				);
+
+				return '<a href="javascript:UC_UI.showSecondLayer()" id="usercentrics-psl">' . $a['text'] . '</a>';
+			}
+		);
+
 	}
 
 
@@ -201,9 +216,32 @@ class Termageddon_Usercentrics {
 		// Register Menu page.
 		$this->loader->add_action( 'admin_menu', $plugin_admin, 'admin_page_config' );
 
-		// Register Settings.
-		$this->loader->add_action( 'admin_init', $plugin_admin, 'register_embed_option' );
-		$this->loader->add_action( 'admin_init', $plugin_admin, 'register_settings_option' );
+		// Get the active tab from the $_GET param.
+		$default_tab = 'embed';
+		$tab         = isset( $_GET['tab'] ) ? $_GET['tab'] : $default_tab;
+
+		global $pagenow;
+		if ( is_admin() && 'options.php' === $pagenow ) {
+			// If trying to save the options, register all settings.
+
+			$this->loader->add_action( 'allowed_options', $plugin_admin, 'register_all_settings', 1 );
+		} else {
+			// If trying to render settings, only register the ones that match the current page.
+
+			switch ( $tab ) {
+				case 'embed':
+					$this->loader->add_action( 'admin_init', $plugin_admin, 'register_settings_embed' );
+					break;
+				case 'settings':
+					$this->loader->add_action( 'admin_init', $plugin_admin, 'register_settings_settings' );
+					break;
+				case 'geolocation':
+					$this->loader->add_action( 'admin_init', $plugin_admin, 'register_settings_geolocation' );
+					break;
+				default:
+					break;
+			}
+		}
 
 		// If AJAX Mode is enabled, load geolocation ajax actions.
 		$this->loader->add_action( 'wp_ajax_uc_geolocation_lookup', $this, 'geolocation_lookup_ajax' );
@@ -493,6 +531,17 @@ class Termageddon_Usercentrics {
 	 */
 	public static function is_debug_mode_enabled() {
 		return ( get_option( 'termageddon_usercentrics_location_debug', false ) ? true : false );
+
+	}
+
+
+	/**
+	 * Returns whether debug mode is enabled via the query paramater
+	 *
+	 * @return bool
+	 */
+	public static function should_hide_psl() {
+		return ( get_option( 'termageddon_usercentrics_location_psl_hide', true ) ? true : false );
 
 	}
 

@@ -99,6 +99,7 @@ class Termageddon_Usercentrics_Public {
 				'nonce'       => $nonce,
 				'nonce_title' => $this->plugin_name . '_ajax_nonce',
 				'debug'       => Termageddon_Usercentrics::is_debug_mode_enabled() ? 'true' : 'false',
+				'psl_hide'    => Termageddon_Usercentrics::should_hide_psl() ? 'true' : 'false',
 			);
 			if ( ! empty( $location ) ) {
 				$data['location'] = $location;
@@ -119,11 +120,14 @@ class Termageddon_Usercentrics_Public {
 	 * @return void
 	 */
 	public function disable_termageddon_script() {
-		$script = '
+		$script = '';
+		if ( Termageddon_Usercentrics::should_hide_psl() ) {
+			$script .= '
 		<style id="usercentrics-psl-hide">
 			#usercentrics-psl,.usercentrics-psl {display:none;}
 		</style>
 		';
+		}
 
 		// Output to HTML HEAD.
 		echo '<!-- TERMAGEDDON + USERCENTRICS (DISABLED) -->';

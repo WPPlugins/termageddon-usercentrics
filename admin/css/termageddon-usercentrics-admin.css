@@ -3,7 +3,139 @@
  * included in this file.
  */
 
- textarea.termageddon-embed-code {
-    width: 100%;
-    height: 250px;
- }
+textarea.termageddon-embed-code {
+	width: 100%;
+	height: 250px;
+}
+
+/* Section Settings */
+.tu-toggle-section,
+.tu-section-settings {
+	margin-top: 2rem;
+}
+
+/* Titles */
+.tu-toggle-section .tu-section-title {
+	font-size: 125%;
+	font-weight: 800;
+}
+.tu-toggle-section .tu-section-title-helper {
+	padding: 1rem;
+	color: #6c6c6c;
+	font-style: italic;
+}
+
+/* Form */
+.tu-toggle-section input[readonly] {
+	opacity: 50%;
+	pointer-events: none;
+}
+.tu-toggle-section .form-table {
+	margin-left: 2rem;
+}
+.tu-toggle-section .form-table th,
+.tu-toggle-section .form-table td {
+	padding: 0.5rem 0;
+}
+.tu-toggle-section.slim-section .form-table th {
+	width: 125px;
+}
+
+/* Settings Section */
+.tu-settings-section .form-table th {
+	width: 300px;
+}
+/**
+ * Checkbox Toggle UI
+ */
+input[type="checkbox"].wppd-ui-toggle {
+	-webkit-appearance: none;
+	-moz-appearance: none;
+	appearance: none;
+
+	-webkit-tap-highlight-color: transparent;
+
+	width: auto;
+	height: auto;
+	vertical-align: middle;
+	position: relative;
+	border: 0;
+	outline: 0;
+	cursor: pointer;
+	margin: 0 4px;
+	background: none;
+	box-shadow: none;
+}
+input[type="checkbox"].wppd-ui-toggle:focus {
+	box-shadow: none;
+}
+input[type="checkbox"].wppd-ui-toggle:after {
+	content: "";
+	font-size: 6px;
+	font-weight: 400;
+	line-height: 18px;
+	text-indent: -14px;
+	color: #ffffff;
+	width: 36px;
+	height: 18px;
+	display: inline-block;
+	background-color: #a7aaad;
+	border-radius: 72px;
+	box-shadow: 0 0 12px rgb(0 0 0 / 15%) inset;
+}
+input[type="checkbox"].wppd-ui-toggle:before {
+	content: "";
+	width: 14px;
+	height: 14px;
+	display: block;
+	position: absolute;
+	top: 2px;
+	left: 2px;
+	margin: 0;
+	border-radius: 50%;
+	background-color: #ffffff;
+}
+input[type="checkbox"].wppd-ui-toggle:checked:before {
+	left: 20px;
+	margin: 0;
+	background-color: #ffffff;
+}
+input[type="checkbox"].wppd-ui-toggle,
+input[type="checkbox"].wppd-ui-toggle:before,
+input[type="checkbox"].wppd-ui-toggle:after,
+input[type="checkbox"].wppd-ui-toggle:checked:before,
+input[type="checkbox"].wppd-ui-toggle:checked:after {
+	transition: ease 0.15s;
+}
+input[type="checkbox"].wppd-ui-toggle:checked:after {
+	content: "ON";
+	background-color: #2271b1;
+}
+
+/* Label Hidden */
+input[type="checkbox"].wppd-ui-toggle.label-hidden:after {
+	width: 48px;
+}
+input[type="checkbox"].wppd-ui-toggle.label-hidden:checked:before {
+	left: 32px;
+}
+input[type="checkbox"].wppd-ui-toggle.label-hidden:checked:after {
+	content: "HIDDEN";
+}
+
+/* Label Enabled */
+input[type="checkbox"].wppd-ui-toggle.label-enabled:after {
+	font-size: 8px;
+	width: 60px;
+	/* background-color: #d63638; */
+	content: "DISABLED";
+	text-indent: 15px;
+}
+input[type="checkbox"].wppd-ui-toggle.label-enabled:checked:before {
+	left: 44px;
+}
+input[type="checkbox"].wppd-ui-toggle.label-enabled:checked:after {
+	background-color: #1ed14b;
+	content: "ENABLED";
+	text-indent: -14px;
+}
