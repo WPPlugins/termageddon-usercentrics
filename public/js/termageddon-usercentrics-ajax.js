@@ -39,6 +39,7 @@ window.addEventListener("UC_UI_INITIALIZED", function () {
 				jQuery("#usercentrics-psl, .usercentrics-psl").hide();
 
 			jQuery("div#usercentrics-root").hide();
+
 			//Check for already acceptance.
 			if (UC_UI.areAllConsentsAccepted()) return;
 		}

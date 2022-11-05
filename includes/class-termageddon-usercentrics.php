@@ -176,7 +176,7 @@ class Termageddon_Usercentrics {
 					$atts
 				);
 
-				return '<a href="javascript:UC_UI.showSecondLayer()" id="usercentrics-psl">' . $a['text'] . '</a>';
+				return '<a href="javascript:(function(){jQuery(&quot;div#usercentrics-root&quot;).show();UC_UI.showSecondLayer();})();" id="usercentrics-psl">' . $a['text'] . '</a>';
 			}
 		);
 
