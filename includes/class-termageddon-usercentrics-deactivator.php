@@ -30,6 +30,18 @@ class Termageddon_Usercentrics_Deactivator {
 	 */
 	public static function deactivate() {
 
+		self::unregister_cron();
+	}
+
+
+	/**
+	 * Register Cron if not registered
+	 */
+	protected static function unregister_cron() {
+
+		if ( wp_next_scheduled( 'termageddon_usercentrics_maxmind_download' ) ) {
+			wp_unschedule_hook( 'termageddon_usercentrics_maxmind_download' );
+		}
 	}
 
 }

@@ -239,7 +239,7 @@ class Termageddon_Usercentrics {
 
 		$this->loader->add_action( 'wp_enqueue_scripts', $plugin_public, 'enqueue_scripts' );
 
-		if ( self::is_geoip_enabled() ) {
+		if ( self::is_geoip_enabled() && ! wp_doing_cron() ) {
 			$this->loader->add_action( 'init', $this, 'lookup_ip_address' );
 
 		}
@@ -357,9 +357,14 @@ class Termageddon_Usercentrics {
 	 * @return bool Returns true if database is downloaded. false if not.
 	 */
 	public static function verify_maxmind_database() {
+		// Check for fatal errors.
+		if ( self::check_for_download_errors() ) {
+			return false;
+		}
+
 		$path = self::get_maxmind_db_path();
 
-		if ( ! file_exists( $path ) || defined( 'DOING_CRON' ) ) {
+		if ( ! file_exists( $path ) || wp_doing_cron() ) {
 
 			if ( ! is_dir( dirname( $path ) ) ) {
 				@wp_mkdir_p( dirname( $path ) );
@@ -372,6 +377,64 @@ class Termageddon_Usercentrics {
 		return file_exists( $path );
 	}
 
+
+	/** Identify if three failed downloads have occurred.
+	 *
+	 * @return bool  */
+	public static function check_for_download_errors(): bool {
+		return ( self::count_download_errors() > 5 );
+	}
+
+	/** @return int  */
+	public static function count_download_errors(): int {
+		return (int) get_option( 'termageddon_usercentrics_download_error_count', 0 );
+	}
+
+
+	/** @return array  */
+	public static function get_download_error_logs(): array {
+		return (array) array_filter( get_option( 'termageddon_usercentrics_download_error_log', array() ) );
+	}
+
+	/**
+	 * Based on the error message getting passed in, log it, and iterate by one.
+	 *
+	 * @param string $error The string error message to save to the list.
+	 * @return void
+	 */
+	private static function log_download_error( string $error ) {
+		if ( defined( 'TERMAGEDDON_ERROR_HAS_BEEN_LOGGED' ) ) {
+			return;
+		}
+
+		// Ensure that this only runs once per run.
+		define( 'TERMAGEDDON_ERROR_HAS_BEEN_LOGGED', true );
+
+		$error_count_option = 'termageddon_usercentrics_download_error_count';
+		$error_log_option   = 'termageddon_usercentrics_download_error_log';
+
+		// Iterate Count by one.
+		$error_count = get_option( $error_count_option );
+		if ( false !== $error_count ) {
+			$error_count++;
+			update_option( $error_count_option, $error_count );
+		} else {
+			add_option( $error_count_option, 1 );
+		}
+
+		// Append log to error.
+		$error_logs = get_option( $error_log_option );
+		if ( false !== $error_logs ) {
+			$error_logs[] = $error;
+			update_option( $error_log_option, $error_logs );
+		} else {
+			add_option( $error_log_option, array( $error ) );
+		}
+
+		self::debug( 'TEMAGEDDON_CRITICAL_ERROR', $error, $error_count, $error_logs );
+
+	}
+
 	/**
 	 * Download the latest version of the database to the folder.
 	 *
@@ -382,53 +445,61 @@ class Termageddon_Usercentrics {
 	 * @return bool
 	 */
 	private static function download_maxmind_db() {
+		// If critical error, do not try to re-download this session.
+		if ( defined( 'TERMAGEDDON_ERROR_HAS_BEEN_LOGGED' ) ) {
+			return false;
+		}
+
+		// No errors, continue.
 		require_once ABSPATH . 'wp-admin/includes/file.php';
 		$path = self::get_maxmind_db_path();
 
-		$file_needs_extraction = false;
-		$url                   = 'https://termageddon.ams3.cdn.digitaloceanspaces.com/GeoLite2-City.mmdb';
+		// Get Signed URL.
+		try {
+			$signed_url = self::get_maxmind_download_url();
+		} catch ( \Throwable $th ) {
+			self::log_download_error( $th->getMessage() );
+			return false;
+		}
 
-		$tmp_database_path = download_url( $url );
+		$database  = wp_basename( $path );
+		$dest_dir  = trailingslashit( dirname( $path ) );
+		$dest_path = $dest_dir . $database;
+
+		self::debug( 'Downloading', $signed_url, $database, $dest_dir, is_writable( $dest_dir ), $dest_path );
+
+		// Check writable nature of directory.
+		if ( ! is_writable( $dest_dir ) ) {
+			self::log_download_error( 'Download directory is not writable.' );
+			return false;
+		}
+
+		$tmp_database_path = download_url( $signed_url );
 
 		if ( ! is_wp_error( $tmp_database_path ) ) {
 			try {
-
-				$upload_dir = wp_upload_dir();
-				$database   = wp_basename( $path );
-				$dest_path  = trailingslashit( dirname( $path ) ) . $database;
-
 				// Remove old database to ensure it is up to date.
-				@unlink( $dest_path ); // phpcs:ignore Generic.PHP.NoSilencedErrors.Discouraged, WordPress.VIP.FileSystemWritesDisallow.file_ops_unlink
-
-				if ( $file_needs_extraction ) {
-					// Extract files with PharData. Tool built into PHP since 5.3.
-					$file = new PharData( $tmp_database_path ); // phpcs:ignore PHPCompatibility.PHP.NewClasses.phardataFound
-
-					$file_path = trailingslashit( $file->current()->getFileName() ) . $database;
-
-					// Extract under uploads directory.
-					$file->extractTo( $upload_dir['basedir'], $file_path, true );
-
-					// Copy database and delete tmp directories.
-					@rename( trailingslashit( $upload_dir['basedir'] ) . $file_path, $dest_path ); // phpcs:ignore Generic.PHP.NoSilencedErrors.Discouraged, WordPress.VIP.FileSystemWritesDisallow.file_ops_rename
-
-					@rmdir( trailingslashit( $upload_dir['basedir'] ) . $file->current()->getFileName() ); // phpcs:ignore Generic.PHP.NoSilencedErrors.Discouraged, WordPress.VIP.FileSystemWritesDisallow.directory_rmdir
-					// Set correct file permission.
-				} else {
-					// Copy new database and delete tmp directories.
-					@rename( $tmp_database_path, $dest_path ); // phpcs:ignore Generic.PHP.NoSilencedErrors.Discouraged, WordPress.VIP.FileSystemWritesDisallow.file_ops_rename
+				if ( file_exists( $dest_path ) ) {
+					unlink( $dest_path );
 				}
 
+				// Copy new database and delete tmp directories.
+				rename( $tmp_database_path, $dest_path );
+
 				// Ensure permissions are correct for downloaded file.
-				@chmod( $dest_path, 0644 ); // phpcs:ignore Generic.PHP.NoSilencedErrors.Discouraged, WordPress.VIP.FileSystemWritesDisallow.chmod_chmod
+				chmod( $dest_path, 0644 );
 
 				// Remove temp downloaded file.
-				@unlink( $tmp_database_path ); // phpcs:ignore Generic.PHP.NoSilencedErrors.Discouraged, WordPress.VIP.FileSystemWritesDisallow.file_ops_unlink
+				if ( file_exists( $tmp_database_path ) ) {
+					unlink( $tmp_database_path );
+				}
 
 				return file_exists( $dest_path ) && is_readable( $dest_path );
 			} catch ( Exception $e ) {
-				print_r( $e->getMessage() );
+				self::log_download_error( 'Save Error: ' . $e->getMessage() );
 			}
+		} else {
+			self::log_download_error( 'Download Error: ' . $tmp_database_path->get_error_message() );
 		}
 		return false;
 	}
@@ -512,11 +583,59 @@ class Termageddon_Usercentrics {
 		return $ip_address;
 	}
 
+	/** Retrieve signed URL from application for downloading maxmind database from Termageddon Server.
+	 *
+	 * @return string Signed URL for downloading maxmind.
+	 * @throws Exception If download error occurs, or disallowed, throws exception.
+	 */
+	public static function get_maxmind_download_url(): string {
+
+		$domain   = wp_parse_url( get_site_url(), PHP_URL_HOST );
+		$api_url  = "https://app.termageddon.com/requestGeoIpDownloadLink?source=wordpress_plugin&domain={$domain}";
+		$response = wp_remote_get( $api_url );
+
+		self::debug( $api_url, $response );
+
+		// Check for failure to call.
+		if ( is_wp_error( $response ) ) {
+			throw new Exception( 'URL Lookup Error #1: ' . $response->get_error_message() );
+		}
+
+		// Check for invalid response.
+		if ( 200 !== wp_remote_retrieve_response_code( $response ) ) {
+			throw new Exception( 'URL Lookup Error #2 (' . wp_remote_retrieve_response_code( $response ) . '): ' . wp_remote_retrieve_response_message( $response ) );
+		}
+
+		// Calculate Body and json array from body.
+		$body = wp_remote_retrieve_body( $response );
+		$data = json_decode( $body, true );
+
+		// Check to ensure data is an array.
+		if ( ! is_array( $data ) ) {
+			throw new Exception( 'URL Lookup Error #3: Unable to process body; ' . $data );
+		}
+
+		// Extract information from data.
+		list('success' => $success, 'error' => $error, 'url' => $url) = $data;
+
+		// Check for failure.
+		if ( ! $success ) {
+			throw new Exception( 'URL Lookup Error #4: ' . $error );
+		}
+
+		// Check for empty URL.
+		if ( empty( $url ) ) {
+			throw new Exception( 'URL Lookup Error #5: URL Empty' . $error );
+		}
+
+		return (string) $url;
+	}
+
 	/**
 	 * Returns the correct path to use for the maxmind database file.
 	 *
 	 * @return string  */
-	private static function get_maxmind_db_path() {
+	public static function get_maxmind_db_path() {
 		// Locate MMDB File.
 		$database_name = 'GeoLite2-City.mmdb';
 
@@ -524,6 +643,32 @@ class Termageddon_Usercentrics {
 
 		$path_upload = wp_upload_dir();
 		return $path_upload['basedir'] . '/termageddon-maxmind/' . $database_name;
+
+	}
+
+	/**
+	 * Returns the string last updated date.
+	 *
+	 * @return string  */
+	public static function get_maxmind_db_last_updated(): string {
+		if ( ! file_exists( self::get_maxmind_db_path() ) ) {
+			return '-';
+		}
+		return get_date_from_gmt( gmdate( 'Y-m-d H:i:s', filemtime( self::get_maxmind_db_path() ) ), 'F j, Y g:i:s A' );
+
+	}
+
+	/**
+	 * Returns the string last updated date.
+	 *
+	 * @return string  */
+	public static function get_maxmind_db_next_update(): string {
+		$date = wp_next_scheduled( 'termageddon_usercentrics_maxmind_download' );
+		if ( false === $date ) {
+			return '-';
+		}
+
+		return get_date_from_gmt( gmdate( 'Y-m-d H:i:s', $date ), 'F j, Y g:i:s A' );
 
 	}
 
@@ -556,7 +701,7 @@ class Termageddon_Usercentrics {
 	 * @return void
 	 */
 	public static function debug( ...$msg ) {
-		if ( self::is_debug_mode_enabled() ) {
+		if ( self::is_debug_mode_enabled() && ! wp_doing_ajax() ) {
 			// Display message on frontend.
 			// echo '<div class="error"><pre>' . wp_json_encode( $msg, JSON_PRETTY_PRINT ) . '</pre></div>';.
 
@@ -586,15 +731,15 @@ class Termageddon_Usercentrics {
 
 		$cookie_title = self::get_cookie_title();
 
+		// Validate Database && download database if needed.
+		self::verify_maxmind_database();
+
 		// If Email is not in blacklist, try to calculate geo ip location.
 		if ( '::1' !== $ip_address ) {
 			// Check for cached location via cookie, or check the geo ip database if no cookie found.
 			if ( isset( $_COOKIE[ $cookie_title ] ) && ! self::is_debug_mode_enabled() ) {
 				@list('city' => $city, 'state' => $state, 'country' => $country) = json_decode( sanitize_text_field( wp_unslash( $_COOKIE[ $cookie_title ] ) ), true );
 			} else {
-				// Validate Database && download database if needed.
-				self::verify_maxmind_database();
-
 				try {
 
 					$reader = new Reader( self::get_maxmind_db_path() );

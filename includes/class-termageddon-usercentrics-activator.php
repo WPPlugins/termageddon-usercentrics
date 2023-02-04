@@ -42,7 +42,7 @@ class Termageddon_Usercentrics_Activator {
 	 */
 	protected static function maybe_register_cron() {
 
-		if ( ! wp_next_scheduled( 'termageddon_usercentrics_maxmind_cron' ) ) {
+		if ( ! wp_next_scheduled( 'termageddon_usercentrics_maxmind_download' ) ) {
 			wp_schedule_event( current_time( 'timestamp' ), 'termageddon_usercentrics_every_month', 'termageddon_usercentrics_maxmind_download' );
 		}
 	}

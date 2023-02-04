@@ -130,10 +130,17 @@ class Termageddon_Usercentrics_Admin {
 			return;
 		}
 
-			// Display Estimated Location.
+		// Display Error if geolocation failed.
+		if ( Termageddon_Usercentrics::check_for_download_errors() && Termageddon_Usercentrics::is_geoip_enabled() ) {
+			echo '<div class="notice notice-error">' .
+			'<p><strong>' . esc_html__( 'We were unable to download the database necessary for geolocation to your website. If you would like to use geolocation, please contact support for assistance and troubleshooting.', 'termageddon-usercentrics' ) . '</strong></p>'
+			. '</div>';
+		}
+
+		// Display Estimated Location.
 		if ( Termageddon_Usercentrics::is_debug_mode_enabled() && Termageddon_Usercentrics::is_geoip_enabled() ) {
 			echo '<div class="notice notice-info">' .
-				'<strong>' . esc_html__( 'Location logging is enabled.', 'termageddon-usercentrics' ) . '</strong><br><br><strong>' . esc_html__( 'Your location', 'termageddon-usercentrics' ) . ':</strong><br> <em>' . esc_html( Termageddon_Usercentrics::get_location_displayname() ) . '</em> ' . esc_html__( 'with the IP Address of', 'termageddon-usercentrics' ) . ' <em>' . esc_html( Termageddon_Usercentrics::get_processed_ip_address() ) . '</em>'
+				'<p><strong>' . esc_html__( 'Location logging is enabled.', 'termageddon-usercentrics' ) . '</strong><br><br><strong>' . esc_html__( 'Your location', 'termageddon-usercentrics' ) . ':</strong><br> <em>' . esc_html( Termageddon_Usercentrics::get_location_displayname() ) . '</em> ' . esc_html__( 'with the IP Address of', 'termageddon-usercentrics' ) . ' <em>' . esc_html( Termageddon_Usercentrics::get_processed_ip_address() ) . '</em></p>'
 			. '</div>';
 		}
 
@@ -143,39 +150,62 @@ class Termageddon_Usercentrics_Admin {
 			  // Get the active tab from the $_GET param.
 
 		// Invalid tab error message.
-		if ( ! in_array( $this->current_tab, array( 'embed', 'settings', 'geolocation' ), true ) ) {
-			echo '<div class="error notice">' . esc_html_e( 'Invalid tab. Please check the link and try again.', 'termageddon-usercentrics' ) . '</div>';
+		if ( ! in_array( $this->current_tab, array( 'embed', 'settings', 'geolocation', 'admin' ), true ) ) {
+			echo '<div class="error notice">' . esc_html__( 'Invalid tab. Please check the link and try again.', 'termageddon-usercentrics' ) . '</div>';
 			return;
 		}
 
 		settings_errors(); // Allow for notices.
 
 		?>
-	<nav class="nav-tab-wrapper">
-		<a href="?page=termageddon-usercentrics" class="nav-tab <?php echo ( 'embed' === $this->current_tab ? 'nav-tab-active' : '' ); ?>"><?php esc_html_e( 'Embed Code', 'termageddon-usercentrics' ); ?></a>
-		<a href="?page=termageddon-usercentrics&tab=settings" class="nav-tab <?php echo( 'settings' === $this->current_tab ? 'nav-tab-active' : '' ); ?>"><?php esc_html_e( 'Settings', 'termageddon-usercentrics' ); ?></a>
-		<a href="?page=termageddon-usercentrics&tab=geolocation" class="nav-tab <?php echo ( 'geolocation' === $this->current_tab ? 'nav-tab-active' : '' ); ?>"><?php esc_html_e( 'Geo-Location', 'termageddon-usercentrics' ); ?></a>
-	</nav>
+		<nav class="nav-tab-wrapper">
+			<a href="?page=termageddon-usercentrics" class="nav-tab <?php echo ( 'embed' === $this->current_tab ? 'nav-tab-active' : '' ); ?>"><?php esc_html_e( 'Embed Code', 'termageddon-usercentrics' ); ?></a>
+			<a href="?page=termageddon-usercentrics&tab=settings" class="nav-tab <?php echo( 'settings' === $this->current_tab ? 'nav-tab-active' : '' ); ?>"><?php esc_html_e( 'Settings', 'termageddon-usercentrics' ); ?></a>
+			<a href="?page=termageddon-usercentrics&tab=geolocation" class="nav-tab <?php echo ( 'geolocation' === $this->current_tab ? 'nav-tab-active' : '' ); ?>"><?php esc_html_e( 'Geo-Location', 'termageddon-usercentrics' ); ?></a>
+		</nav>
 
-	<div class="tab-content">
+		<div class="tab-content">
 		<?php
+		if ( 'admin' === $this->current_tab ) {
+			echo '<h2>' . esc_html__( 'Advanced Configuration & Troubleshooting', 'termageddon-usercentrics' ) . '</h2><p>' . esc_html__( 'This panel is for advanced configuration and troubleshooting. Please contact support before using any features on this panel.', 'termageddon-usercentrics' ) . '</p>';
+
+			echo '<h3>' . esc_html__( 'Debug Information', 'termageddon-usercentrics' ) . '</h3>';
+			$message_list   = array();
+			$message_list[] = esc_html__( 'Geolocation Database Path', 'termageddon-usercentrics' ) . ':' . PHP_EOL . Termageddon_Usercentrics::get_maxmind_db_path();
+			$message_list[] = esc_html__( 'Geolocation Database Exists', 'termageddon-usercentrics' ) . ':' . PHP_EOL . ( file_exists( Termageddon_Usercentrics::get_maxmind_db_path() ) ? 'true' : 'false' );
+			$message_list[] = esc_html__( 'Geolocation Database Readable', 'termageddon-usercentrics' ) . ':' . PHP_EOL . ( is_readable( Termageddon_Usercentrics::get_maxmind_db_path() ) ? 'true' : 'false' );
+			$message_list[] = esc_html__( 'Geolocation Database Directory Writable', 'termageddon-usercentrics' ) . ':' . PHP_EOL . ( is_writable( dirname( Termageddon_Usercentrics::get_maxmind_db_path() ) ) ? 'true' : 'false' );
+			$message_list[] = esc_html__( 'Geolocation Database Last Updated', 'termageddon-usercentrics' ) . ': ' . PHP_EOL . Termageddon_Usercentrics::get_maxmind_db_last_updated();
+			$message_list[] = esc_html__( 'Geolocation Database Next Update', 'termageddon-usercentrics' ) . ': ' . PHP_EOL . Termageddon_Usercentrics::get_maxmind_db_next_update();
+			echo '<textarea readonly rows="17" style="width: 100%;">' . esc_textarea( implode( PHP_EOL . PHP_EOL, $message_list ) ) . '</textarea>';
+
+			if ( Termageddon_Usercentrics::count_download_errors() > 0 ) {
+				echo '<h3>' . esc_html__( 'Error Information', 'termageddon-usercentrics' ) . '</h3>';
+				$message_list   = array();
+				$message_list[] = 'Geolocation Error Count: ' . PHP_EOL . Termageddon_Usercentrics::count_download_errors();
+				$message_list[] = 'Geolocation Error Logs: ' . PHP_EOL . implode( PHP_EOL, Termageddon_Usercentrics::get_download_error_logs() );
+
+				echo '<textarea readonly rows="15" style="width: 100%;">' . esc_textarea( implode( PHP_EOL . PHP_EOL, $message_list ) ) . '</textarea>';
+			}
+		}
 		echo '<form method="post" action="options.php">';
-			settings_fields( 'termageddon_usercentrics_settings' ); // Settings group name.
-			do_settings_sections( 'termageddon-usercentrics' ); // page slug.
-			submit_button();
+				settings_fields( 'termageddon_usercentrics_settings' ); // Settings group name.
+				do_settings_sections( 'termageddon-usercentrics' ); // page slug.
+				submit_button();
 		echo '
-		</form>
-	</div>';
+				</form>
+			</div>';
 
 		echo '</div>';
 
 	}
 
 
-	/**
-	 * Build the default arguments for the current section
+	/** Build the default arguments for the current section
 	 *
-	 * @return string[]  */
+	 * @param mixed $tab The tab you are setting up; For use with identifying current tab and hiding/showing the tab.
+	 * @return string[]
+	 */
 	public function build_section_args( $tab ) {
 
 		// Lookup whether tab is active or not.
@@ -198,6 +228,7 @@ class Termageddon_Usercentrics_Admin {
 		$this->register_settings_embed();
 		$this->register_settings_settings();
 		$this->register_settings_geolocation();
+		$this->register_settings_admin();
 
 	}
 
@@ -482,6 +513,64 @@ class Termageddon_Usercentrics_Admin {
 		);
 
 	}
+	/**
+	 * Register all settings for the admin tab.
+	 *
+	 * @return void
+	 */
+	public function register_settings_admin() {
+
+		// Build Settings Sections.
+		add_settings_section(
+			'termageddon_usercentrics_section_admin', // section ID.
+			__( 'Control Panel', 'termageddon-usercentrics' ) .
+			'', // title (if needed).
+			array( &$this, 'settings_admin_html' ), // callback function (if needed).
+			'termageddon-usercentrics', // page slug.
+			$this->build_section_args( 'admin' ) // before and after sections.
+		);
+
+		// ============================================ //
+		// ======== Location specific settings ======== //
+		// ============================================ //
+
+		// Error Count Field.
+		add_settings_field(
+			'termageddon_usercentrics_download_error_count',
+			__( 'Error Count', 'termageddon-usercentrics' ),
+			array( &$this, 'error_count_html' ), // function which prints the field.
+			'termageddon-usercentrics', // page slug.
+			'termageddon_usercentrics_section_admin', // section ID.
+			array(
+				'label_for' => 'termageddon_usercentrics_download_error_count',
+			)
+		);
+
+		register_setting(
+			'termageddon_usercentrics_settings', // settings group name.
+			'termageddon_usercentrics_download_error_count', // option name.
+			'' // sanitization function.
+		);
+
+		// Error List Field.
+		add_settings_field(
+			'termageddon_usercentrics_download_error_log',
+			__( 'Error List', 'termageddon-usercentrics' ),
+			array( &$this, 'error_list_html' ), // function which prints the field.
+			'termageddon-usercentrics', // page slug.
+			'termageddon_usercentrics_section_admin', // section ID.
+			array(
+				'label_for' => 'termageddon_usercentrics_download_error_log',
+			)
+		);
+
+		register_setting(
+			'termageddon_usercentrics_settings', // settings group name.
+			'termageddon_usercentrics_download_error_log', // option name.
+			'' // sanitization function.
+		);
+
+	}
 
 	/**
 	 * Helper method to easily generate a quick checkbox.
@@ -637,6 +726,34 @@ class Termageddon_Usercentrics_Admin {
 
 	}
 
+	/**
+	 * The error count html for the error code field
+	 *
+	 * @return void
+	 */
+	public function error_count_html() {
+
+		$text = get_option( 'termageddon_usercentrics_download_error_count', 0 );
+		printf(
+			'<input type="text" id="termageddon_usercentrics_download_error_count" name="termageddon_usercentrics_download_error_count" value="%s" />',
+			esc_attr( $text )
+		);
+
+	}
+
+	/**
+	 * The error list html for the error code field
+	 *
+	 * @return void
+	 */
+	public function error_list_html() {
+
+		$text = get_option( 'termageddon_usercentrics_download_error_log', '' );
+		echo '<input type="hidden" id="termageddon_usercentrics_download_error_log" name="termageddon_usercentrics_download_error_log[]" value="" />
+		<p>' . esc_html__( 'Upon saving, all previous errors in the log will be deleted.', 'termageddon-usercentrics' ) . '</p>';
+
+	}
+
 
 	/**
 	 * The embed code html for the text area field
@@ -677,7 +794,7 @@ class Termageddon_Usercentrics_Admin {
 
 	}
 	/**
-	 * The embed code html for the text area field
+	 * The html for above the geolocation settings.
 	 *
 	 * @return void
 	 */
@@ -692,6 +809,21 @@ class Termageddon_Usercentrics_Admin {
 				<div class="tu-toggle-section">
 					<div class="tu-section-title">' . esc_html__( 'Show widget if visitor is located in' ) . ':</div>
 					<div class="tu-section-title-helper">' . esc_html__( 'Not sure what to select? Review page 1 of your Privacy Policy questionnaire within' ) . ' <a href="https://app.termageddon.com" target="_blank">app.termageddon.com</a>.</div>';
+
+	}
+
+	/**
+	 * The html for above the admin panel.
+	 *
+	 * @return void
+	 */
+	public function settings_admin_html() {
+
+		echo '<p>' . esc_html__( 'To reset any of the backend variables, update the values below and save your changes.', 'termageddon-usercentrics' ) . '</p>';
+
+		echo '
+		<div class="tu-section-settings">
+			<div class="tu-section">';
 
 	}
 
