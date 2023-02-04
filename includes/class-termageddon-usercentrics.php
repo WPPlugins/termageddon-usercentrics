@@ -425,7 +425,7 @@ class Termageddon_Usercentrics {
 		// Append log to error.
 		$error_logs = get_option( $error_log_option );
 		if ( false !== $error_logs ) {
-			$error_logs[] = $error;
+			$error_logs[] = gmdate( 'Y-m-d g:i:s T' ) . '	' . $error;
 			update_option( $error_log_option, $error_logs );
 		} else {
 			add_option( $error_log_option, array( $error ) );
