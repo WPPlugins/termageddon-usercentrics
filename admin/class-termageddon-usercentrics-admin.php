@@ -435,6 +435,24 @@ class Termageddon_Usercentrics_Admin {
 			'' // sanitization function.
 		);
 
+		// Show only in Virginia.
+		add_settings_field(
+			'termageddon_usercentrics_show_in_virginia',
+			__( 'Virginia (VCDPA)', 'termageddon-usercentrics' ),
+			array( &$this, 'show_in_virginia_html' ), // function which prints the field.
+			'termageddon-usercentrics', // page slug.
+			'termageddon_usercentrics_section_geolocation', // section ID.
+			array(
+				'label_for' => 'termageddon_usercentrics_show_in_virginia',
+			)
+		);
+
+		register_setting(
+			'termageddon_usercentrics_settings', // settings group name.
+			'termageddon_usercentrics_show_in_virginia', // option name.
+			'' // sanitization function.
+		);
+
 		// Enable Geolocation AJAX Mode.
 		add_settings_field(
 			'termageddon_usercentrics_location_spacer',
@@ -702,6 +720,16 @@ class Termageddon_Usercentrics_Admin {
 	 */
 	public function show_in_california_html() {
 		self::generate_checkbox( 'california' );
+
+	}
+
+	/**
+	 * The HTML field for the admin disable checkbox.
+	 *
+	 * @return void
+	 */
+	public function show_in_virginia_html() {
+		self::generate_checkbox( 'virginia' );
 
 	}
 

@@ -125,7 +125,10 @@ window.addEventListener("UC_UI_INITIALIZED", function () {
 							(data.inCanada ? "Yes" : "No") +
 							"\n" +
 							"Located in California?: " +
-							(data.inCalifornia ? "Yes" : "No")
+							(data.inCalifornia ? "Yes" : "No") +
+							"\n" +
+							"Located in Virginia?: " +
+							(data.inVirginia ? "Yes" : "No")
 					);
 				}
 

@@ -824,7 +824,8 @@ class Termageddon_Usercentrics {
 		$show_in_uk         = get_option( 'termageddon_usercentrics_show_in_uk', false ) ? true : false;
 		$show_in_canada     = get_option( 'termageddon_usercentrics_show_in_canada', false ) ? true : false;
 		$show_in_california = get_option( 'termageddon_usercentrics_show_in_california', false ) ? true : false;
-		return ( $show_in_eu || $show_in_uk || $show_in_canada || $show_in_california );
+		$show_in_virginia   = get_option( 'termageddon_usercentrics_show_in_virginia', false ) ? true : false;
+		return ( $show_in_eu || $show_in_uk || $show_in_canada || $show_in_california || $show_in_virginia );
 	}
 
 	/**
@@ -848,7 +849,17 @@ class Termageddon_Usercentrics {
 	}
 
 	/**
-	 * Helper method to identify if the user is located in California.
+	 * Helper method to identify if the user is located in Virginia.
+	 *
+	 * @return bool  */
+	public static function is_located_in_virginia() {
+		list( 'state' => $state ) = self::lookup_ip_address();
+		return ( null === $state || 'Virginia' === $state );
+
+	}
+
+	/**
+	 * Helper method to identify if the user is located in Canada.
 	 *
 	 * @return bool  */
 	public static function is_located_in_canada() {
@@ -858,7 +869,7 @@ class Termageddon_Usercentrics {
 	}
 
 	/**
-	 * Helper method to identify if the user is located in California.
+	 * Helper method to identify if the user is located in EU.
 	 *
 	 * @return bool  */
 	public static function is_located_in_eu() {
@@ -902,7 +913,7 @@ class Termageddon_Usercentrics {
 	}
 
 	/**
-	 * Helper method to identify if the user is located in California.
+	 * Helper method to identify if the user is located in UK.
 	 *
 	 * @return bool  */
 	public static function is_located_in_uk() {
@@ -921,15 +932,17 @@ class Termageddon_Usercentrics {
 		$show_in_uk         = get_option( 'termageddon_usercentrics_show_in_uk', false ) ? true : false;
 		$show_in_canada     = get_option( 'termageddon_usercentrics_show_in_canada', false ) ? true : false;
 		$show_in_california = get_option( 'termageddon_usercentrics_show_in_california', false ) ? true : false;
+		$show_in_virginia   = get_option( 'termageddon_usercentrics_show_in_virginia', false ) ? true : false;
 
 		// Hide if all of the rules come back negative for specific locations.
 		$located_in_eu         = self::is_located_in_eu();
 		$located_in_uk         = self::is_located_in_uk();
 		$located_in_canada     = self::is_located_in_canada();
 		$located_in_california = self::is_located_in_california();
+		$located_in_virginia   = self::is_located_in_virginia();
 
 		// If not in any applicable zones, hide cookie consent.
-		if ( ! $located_in_eu && ! $located_in_uk && ! $located_in_canada && ! $located_in_california ) {
+		if ( ! $located_in_eu && ! $located_in_uk && ! $located_in_canada && ! $located_in_california && ! $located_in_virginia ) {
 			return true;
 		}
 
@@ -944,6 +957,9 @@ class Termageddon_Usercentrics {
 			return true;
 		}
 		if ( $located_in_california && ! $show_in_california ) {
+			return true;
+		}
+		if ( $located_in_virginia && ! $show_in_virginia ) {
 			return true;
 		}
 
@@ -976,36 +992,26 @@ class Termageddon_Usercentrics {
 	 *
 	 * @return array  */
 	public static function build_ajax_response() {
-		$show_in_eu         = get_option( 'termageddon_usercentrics_show_in_eu', false ) ? true : false;
-		$show_in_uk         = get_option( 'termageddon_usercentrics_show_in_uk', false ) ? true : false;
-		$show_in_canada     = get_option( 'termageddon_usercentrics_show_in_canada', false ) ? true : false;
-		$show_in_california = get_option( 'termageddon_usercentrics_show_in_california', false ) ? true : false;
-
-		// Hide if all of the rules come back negative for specific locations.
-		$located_in_eu         = self::is_located_in_eu();
-		$located_in_uk         = self::is_located_in_uk();
-		$located_in_canada     = self::is_located_in_canada();
-		$located_in_california = self::is_located_in_california();
-
-		$ip_address = self::get_processed_ip_address();
-
-		// Lookup IP Address or pull from Cookie.
-		list('city' => $city, 'state' => $state, 'country' => $country) = self::lookup_ip_address( $ip_address );
-
 		// Output debug message to console.
 		$result = array(
 			'hide' => self::should_hide_due_to_location(),
 		);
 
 		if ( self::is_debug_mode_enabled() ) {
+			$ip_address = self::get_processed_ip_address();
+
+			// Lookup IP Address or pull from Cookie.
+			list('city' => $city, 'state' => $state, 'country' => $country) = self::lookup_ip_address( $ip_address );
+
 			$result['ipAddress']    = $ip_address;
 			$result['city']         = ( $city ?? 'Unknown' );
 			$result['state']        = ( $state ?? 'Unknown' );
 			$result['country']      = ( $country ?? 'Unknown' );
-			$result['inEU']         = $located_in_eu;
-			$result['inUK']         = $located_in_uk;
-			$result['inCanada']     = $located_in_canada;
-			$result['inCalifornia'] = $located_in_california;
+			$result['inEU']         = self::is_located_in_eu();
+			$result['inUK']         = self::is_located_in_uk();
+			$result['inCanada']     = self::is_located_in_canada();
+			$result['inCalifornia'] = self::is_located_in_california();
+			$result['inVirginia']   = self::is_located_in_virginia();
 		}
 
 		return $result;
