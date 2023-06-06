@@ -311,6 +311,40 @@ class Termageddon_Usercentrics {
 
 		return $execution_time;
 	}
+	
+	
+	/**
+	 * Generate a random string with specified paramaters
+	 *
+	 * @param int $length The length of string to generate.
+	 * @param array $options The various options to pass in. 'type' is a valid option.
+	 * @return string $randomString - The randomized string
+	 */
+	public static function generate_random_string(int $length=10, array $options=[]) {
+		$type = (isset($options['type']) ? $options['type'] : null);
+		switch (strtolower($type)) {
+			case 'letters':
+				$characters = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
+				break;
+			case 'numbers':
+				$characters = '0123456789';
+				break;
+			default:
+				$characters = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
+				break;
+		}
+
+		//Generate String
+		$charactersLength = strlen($characters);
+		$randomString     = '';
+		for ($i = 0; $i < $length; $i++) {
+			$randomString .= $characters[rand(0, $charactersLength - 1)];
+		}
+
+		return $randomString;
+
+	}
+
 
 
 	/**
@@ -826,6 +860,14 @@ class Termageddon_Usercentrics {
 		$show_in_california = get_option( 'termageddon_usercentrics_show_in_california', false ) ? true : false;
 		$show_in_virginia   = get_option( 'termageddon_usercentrics_show_in_virginia', false ) ? true : false;
 		return ( $show_in_eu || $show_in_uk || $show_in_canada || $show_in_california || $show_in_virginia );
+	}
+	
+	/** Identifies if any geoip location is enabled.
+	 *
+	 * @return bool
+	 */
+	public static function is_integration_enabled( string $int ) {
+		return get_option( 'termageddon_usercentrics_integration_'.$int, false ) ? true : false;
 	}
 
 	/**

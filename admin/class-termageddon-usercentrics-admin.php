@@ -219,6 +219,44 @@ class Termageddon_Usercentrics_Admin {
 	}
 
 
+	/** Build the default arguments for the current section
+	 *
+	 * @param mixed $tab The tab you are setting up; For use with identifying current tab and hiding/showing the tab.
+	 * @return string[]
+	 */
+	public function add_new_subsection( string $section, array $options=[]) {
+
+		$name = (isset($options['name']) ? $options['name'] : false);
+		$description = (isset($options['description']) ? $options['description'] : false);
+		$indent = (isset($options['indent']) ? $options['indent'] === true : false);
+		$slim = (isset($options['slim']) ? $options['slim'] === true : false);
+
+		add_settings_field(
+			'termageddon_usercentrics_end-section-'.Termageddon_Usercentrics::generate_random_string(5),
+			'	</th></tr></tbody></table>
+			</div>
+			<div class="tu-toggle-section">
+				<span class="tu-section-title">' . esc_html__( $name , 'termageddon-usercentrics') . ':</span>
+				'.(empty($description) ? '' : '<p>' . esc_html__( $description, 'termageddon-usercentrics' ) . '</p>').'
+			</div>
+			<div class="'.($indent ? 'tu-toggle-section' : 'tu-settings-section').($slim ? ' slim-section' : '').'">
+				<table class="form-table" role="presentation">
+					<tbody>
+						<tr style="display: none">
+							<th scope="row">',
+			function() {}, // function which prints the field.
+			'termageddon-usercentrics', // page slug.
+			$section, // section ID.
+			array()
+		);
+	}
+
+
+	public static function mark_as_beta() {
+		return ' <span class="tu-label-warning">BETA</span>';
+	}
+
+
 	/**
 	 * Buildout all settings sections in prep for registering the settings.
 	 *
@@ -339,6 +377,30 @@ class Termageddon_Usercentrics_Admin {
 			'termageddon_usercentrics_disable_logged_in', // option name.
 			'' // sanitization function.
 		);
+
+		// BREAK SECTION FOR GEOLOCATION SETTINGS
+		$this->add_new_subsection('termageddon_usercentrics_section_settings', [
+			'name' => 'Integrations',
+			'description' => 'We love to partner with other plugin developers to improve support with their plugins. If you encounter an issue, please contact our support to let us know.',
+		]);
+		
+		// Disable Login.
+		add_settings_field(
+			'termageddon_usercentrics_integration_presto_player',
+			__( 'Presto Player', 'termageddon-usercentrics' ).$this->mark_as_beta(),
+			array( &$this, 'presto_player_support' ), // function which prints the field.
+			'termageddon-usercentrics', // page slug.
+			'termageddon_usercentrics_section_settings', // section ID.
+			array(
+				'label_for' => 'termageddon_usercentrics_integration_presto_player',
+			)
+		);
+
+		register_setting(
+			'termageddon_usercentrics_settings', // settings group name.
+			'termageddon_usercentrics_integration_presto_player', // option name.
+			'' // sanitization function.
+		);
 	}
 
 	/**
@@ -453,25 +515,11 @@ class Termageddon_Usercentrics_Admin {
 			'' // sanitization function.
 		);
 
-		// Enable Geolocation AJAX Mode.
-		add_settings_field(
-			'termageddon_usercentrics_location_spacer',
-			'	</th></tr></tbody></table>
-			</div>
-			<div class="tu-toggle-section">
-				<span class="tu-section-title">' . esc_html__( 'Geo-Location Settings' ) . ':</span>
-				<p>' . esc_html__( 'If you are experiencing issues or unexpected behavior, toggle the "Enable Location Logging" option. Please contact our support if you have any questions.', 'termageddon-usercentrics' ) . '</p>
-			</div>
-			<div class="tu-settings-section">
-				<table class="form-table" role="presentation">
-					<tbody>
-						<tr style="display: none">
-							<th scope="row">',
-			function() {}, // function which prints the field.
-			'termageddon-usercentrics', // page slug.
-			'termageddon_usercentrics_section_geolocation', // section ID.
-			array()
-		);
+		// BREAK SECTION FOR GEOLOCATION SETTINGS
+		$this->add_new_subsection('termageddon_usercentrics_section_geolocation', [
+			'name' => 'Geo-Location Settings',
+			'description' => 'If you are experiencing issues or unexpected behavior, toggle the "Enable Location Logging" option. Please contact our support if you have any questions.',
+		]);
 
 		// Enable Geolocation Debug Mode.
 		add_settings_field(
@@ -652,6 +700,17 @@ class Termageddon_Usercentrics_Admin {
 	public function disable_for_admin_html( array $args ) {
 		$args['label'] = 'hidden';
 		self::generate_checkbox( 'admin', 'disable', $args );
+	}
+	
+	/**
+	 * The HTML field for the admin disable checkbox.
+	 *
+	 * @param array $args The arguments provided by the add_settings_field() method.
+	 * @return void
+	 */
+	public function presto_player_support( array $args ) {
+		$args['label'] = 'enabled';
+		self::generate_checkbox( 'presto_player', 'integration', $args );
 	}
 
 	/**

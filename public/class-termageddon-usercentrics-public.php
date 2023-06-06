@@ -194,6 +194,19 @@ class Termageddon_Usercentrics_Public {
 			var UC_UI_SUPPRESS_CMP_DISPLAY=true;
 		  </script>';
 		}
+		
+		// Presto Player Integration Javascript.
+		if ( Termageddon_Usercentrics::is_integration_enabled('presto_player') ) {
+			$script .= '<script type="application/javascript" id="uc-integration-presto-player">
+	function uc_integration_setup(iID,service) {
+		uc.blockElements({[iID] : \'figure.presto-block-video.presto-provider-\'+service});
+		uc.reloadOnOptIn(iID);
+		uc.reloadOnOptOut(iID);
+	}
+	uc_integration_setup("BJz7qNsdj-7","youtube"); // Youtube
+	uc_integration_setup("HyEX5Nidi-m","vimeo"); // Vimeo
+</script>';
+		}
 
 		// Output to HTML HEAD.
 		echo '<!-- TERMAGEDDON + USERCENTRICS -->';

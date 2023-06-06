@@ -49,6 +49,13 @@ textarea.termageddon-embed-code {
 .tu-section-hidden {
 	display: none;
 }
+.tu-label-warning {
+	background-color: orange;
+	color: white;
+	padding: 3px 5px;
+	border-radius: 5px;
+	font-size: 60%;
+}
 /**
  * Checkbox Toggle UI
  */
