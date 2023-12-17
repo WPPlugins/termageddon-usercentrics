@@ -13,7 +13,6 @@
  */
 
 use GeoIp2\Database\Reader;
-use GeoIp2\Model\City;
 
 /**
  * The core plugin class.

@@ -20,17 +20,11 @@ use Symfony\Component\Process\PhpProcess;
  */
 class CaBundle
 {
-    /**
-     * @var string|null 
-     */
+    /** @var string|null */
     private static $caPath;
-    /**
-     * @var array<string, bool> 
-     */
+    /** @var array<string, bool> */
     private static $caFileValidity = array();
-    /**
-     * @var bool|null 
-     */
+    /** @var bool|null */
     private static $useOpensslParse;
 
     /**
@@ -146,11 +140,9 @@ class CaBundle
                 file_get_contents($caBundleFile)
             );
 
-            register_shutdown_function(
-                function () use ($tempCaBundleFile) {
-                    @unlink($tempCaBundleFile);
-                }
-            );
+            register_shutdown_function(function() use ($tempCaBundleFile) {
+                @unlink($tempCaBundleFile);
+            });
 
             $caBundleFile = $tempCaBundleFile;
         }
@@ -180,12 +172,10 @@ class CaBundle
         // https://www.sektioneins.de/advisories/advisory-012013-php-openssl_x509_parse-memory-corruption-vulnerability.html
         if (!static::isOpensslParseSafe()) {
             if (!$warned && $logger) {
-                $logger->warning(
-                    sprintf(
-                        'Your version of PHP, %s, is affected by CVE-2013-6420 and cannot safely perform certificate validation, we strongly suggest you upgrade.',
-                        PHP_VERSION
-                    )
-                );
+                $logger->warning(sprintf(
+                    'Your version of PHP, %s, is affected by CVE-2013-6420 and cannot safely perform certificate validation, we strongly suggest you upgrade.',
+                    PHP_VERSION
+                ));
                 $warned = true;
             }
 
@@ -231,7 +221,8 @@ class CaBundle
         // PHP 5.3.0 - PHP 5.3.27
         // PHP 5.4.0 - PHP 5.4.22
         // PHP 5.5.0 - PHP 5.5.6
-        if ((PHP_VERSION_ID < 50400 && PHP_VERSION_ID >= 50328)
+        if (
+               (PHP_VERSION_ID < 50400 && PHP_VERSION_ID >= 50328)
             || (PHP_VERSION_ID < 50500 && PHP_VERSION_ID >= 50423)
             || PHP_VERSION_ID >= 50507
         ) {
@@ -255,7 +246,8 @@ class CaBundle
         };
 
         // Hard coded list of PHP distributions with the fix backported.
-        if ($compareDistroVersionPrefix('5.3.3-7+squeeze', 18) // Debian 6 (Squeeze)
+        if (
+            $compareDistroVersionPrefix('5.3.3-7+squeeze', 18) // Debian 6 (Squeeze)
             || $compareDistroVersionPrefix('5.4.4-14+deb7u', 7) // Debian 7 (Wheezy)
             || $compareDistroVersionPrefix('5.3.10-1ubuntu3.', 9) // Ubuntu 12.04 (Precise)
         ) {
@@ -298,7 +290,8 @@ EOT;
         $output = preg_split('{\r?\n}', trim($process->getOutput()));
         $errorOutput = trim($process->getErrorOutput());
 
-        if (is_array($output)
+        if (
+            is_array($output)
             && count($output) === 3
             && $output[0] === sprintf('string(%d) "%s"', strlen(PHP_VERSION), PHP_VERSION)
             && $output[1] === 'string(27) "stefan.esser@sektioneins.de"'
@@ -314,7 +307,6 @@ EOT;
 
     /**
      * Resets the static caches
-     *
      * @return void
      */
     public static function reset()
@@ -342,7 +334,7 @@ EOT;
     }
 
     /**
-     * @param  string|false         $certFile
+     * @param  string|false $certFile
      * @param  LoggerInterface|null $logger
      * @return bool
      */
@@ -355,7 +347,7 @@ EOT;
     }
 
     /**
-     * @param  string|false         $certDir
+     * @param  string|false $certDir
      * @param  LoggerInterface|null $logger
      * @return bool
      */
@@ -368,7 +360,7 @@ EOT;
     }
 
     /**
-     * @param  string               $certFile
+     * @param  string $certFile
      * @param  LoggerInterface|null $logger
      * @return bool
      */
@@ -383,7 +375,7 @@ EOT;
     }
 
     /**
-     * @param  string               $certDir
+     * @param  string $certDir
      * @param  LoggerInterface|null $logger
      * @return bool
      */
@@ -398,7 +390,7 @@ EOT;
     }
 
     /**
-     * @param  string               $certFileOrDir
+     * @param  string $certFileOrDir
      * @param  LoggerInterface|null $logger
      * @return bool
      */
@@ -413,7 +405,7 @@ EOT;
     }
 
     /**
-     * @param  string               $pattern
+     * @param  string $pattern
      * @param  LoggerInterface|null $logger
      * @return bool
      */

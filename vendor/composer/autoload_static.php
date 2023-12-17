@@ -52,13 +52,11 @@ class ComposerStaticInit68df2c2b623d60a4301d3d70719d751e
 
     public static function getInitializer(ClassLoader $loader)
     {
-        return \Closure::bind(
-            function () use ($loader) {
-                $loader->prefixLengthsPsr4 = ComposerStaticInit68df2c2b623d60a4301d3d70719d751e::$prefixLengthsPsr4;
-                $loader->prefixDirsPsr4 = ComposerStaticInit68df2c2b623d60a4301d3d70719d751e::$prefixDirsPsr4;
-                $loader->classMap = ComposerStaticInit68df2c2b623d60a4301d3d70719d751e::$classMap;
+        return \Closure::bind(function () use ($loader) {
+            $loader->prefixLengthsPsr4 = ComposerStaticInit68df2c2b623d60a4301d3d70719d751e::$prefixLengthsPsr4;
+            $loader->prefixDirsPsr4 = ComposerStaticInit68df2c2b623d60a4301d3d70719d751e::$prefixDirsPsr4;
+            $loader->classMap = ComposerStaticInit68df2c2b623d60a4301d3d70719d751e::$classMap;
 
-            }, null, ClassLoader::class
-        );
+        }, null, ClassLoader::class);
     }
 }

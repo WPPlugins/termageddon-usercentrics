@@ -54,11 +54,12 @@ class Termageddon_Usercentrics_Public {
 			'value' => array(),
 		),
 		'script' => array(
-			'type'             => array(),
-			'id'               => array(),
-			'src'              => array(),
-			'data-settings-id' => array(),
-			'async'            => array(),
+			'type'              => array(),
+			'id'                => array(),
+			'src'               => array(),
+			'data-settings-id'  => array(),
+			'data-usercentrics' => array(),
+			'async'             => array(),
 		),
 		'style'  => array(
 			'id' => array(),

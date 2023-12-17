@@ -9,7 +9,7 @@ class ComposerAutoloaderInit68df2c2b623d60a4301d3d70719d751e
     public static function loadClassLoader($class)
     {
         if ('Composer\Autoload\ClassLoader' === $class) {
-            include __DIR__ . '/ClassLoader.php';
+            require __DIR__ . '/ClassLoader.php';
         }
     }
 
@@ -22,13 +22,13 @@ class ComposerAutoloaderInit68df2c2b623d60a4301d3d70719d751e
             return self::$loader;
         }
 
-        include __DIR__ . '/platform_check.php';
+        require __DIR__ . '/platform_check.php';
 
         spl_autoload_register(array('ComposerAutoloaderInit68df2c2b623d60a4301d3d70719d751e', 'loadClassLoader'), true, true);
         self::$loader = $loader = new \Composer\Autoload\ClassLoader(\dirname(__DIR__));
         spl_autoload_unregister(array('ComposerAutoloaderInit68df2c2b623d60a4301d3d70719d751e', 'loadClassLoader'));
 
-        include __DIR__ . '/autoload_static.php';
+        require __DIR__ . '/autoload_static.php';
         call_user_func(\Composer\Autoload\ComposerStaticInit68df2c2b623d60a4301d3d70719d751e::getInitializer($loader));
 
         $loader->register(true);
