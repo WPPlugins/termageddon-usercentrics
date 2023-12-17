@@ -111,6 +111,11 @@ class Termageddon_Usercentrics_Public {
 				$data
 			);
 		}
+
+		// Load Alternate PSL Logic.
+		if ( Termageddon_Usercentrics::should_use_alternate_psl() ) {
+			add_action( 'wp_footer', array( $this, 'replace_usercentrics_psl_with_shortcode' ) );
+		}
 	}
 
 
@@ -133,6 +138,29 @@ class Termageddon_Usercentrics_Public {
 		echo '<!-- TERMAGEDDON + USERCENTRICS (DISABLED) -->';
 		echo wp_kses( $script, self::ALLOWED_HTML );
 		echo '<!-- END TERMAGEDDON + USERCENTRICS -->';
+	}
+
+
+	/**
+	 * Action to allow replacing a broken psl with the fully functional psl.
+	 *
+	 * @return void  */
+	public function replace_usercentrics_psl_with_shortcode() {
+		ob_start();
+		?>
+		<script id="termageddon-psl-alternate-js">
+			(function($) {
+				$(document).ready(function() {
+					jQuery('a#usercentrics-psl').each(function() {
+						let newElem = jQuery(`<?php echo do_shortcode( '[uc-privacysettings]' ); ?>`);
+						if (!["","Privacy Settings"].includes(jQuery(this).text())) newElem.text(jQuery(this).text())
+						jQuery(this).replaceWith(newElem);
+					})
+				})
+			})(jQuery);
+		</script>
+		<?php
+		ob_end_flush();
 	}
 
 
@@ -194,9 +222,9 @@ class Termageddon_Usercentrics_Public {
 			var UC_UI_SUPPRESS_CMP_DISPLAY=true;
 		  </script>';
 		}
-		
+
 		// Presto Player Integration Javascript.
-		if ( Termageddon_Usercentrics::is_integration_enabled('presto_player') ) {
+		if ( Termageddon_Usercentrics::is_integration_enabled( 'presto_player' ) ) {
 			$script .= '<script type="application/javascript" id="uc-integration-presto-player">
 	function uc_integration_setup(iID,service) {
 		uc.blockElements({[iID] : \'figure.presto-block-video.presto-provider-\'+service});

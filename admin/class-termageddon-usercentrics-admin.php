@@ -212,34 +212,36 @@ class Termageddon_Usercentrics_Admin {
 		$tab_active = ( $this->current_tab === $tab );
 
 		return array(
-			'before_section' => '<div class="tu-settings-tab tu-tab-' . $tab . ( $tab_active ? '' : ' tu-section-hidden' ) . '" >', // Start a new tab
+			'before_section' => '<div class="tu-settings-tab tu-tab-' . $tab . ( $tab_active ? '' : ' tu-section-hidden' ) . '" >', // Start a new tab.
 			'after_section'  => '</div></div>
 			</div>', // Finish the additional sections setup in the html callbacks (2) and then finish the tab for a total of 3 divs.
 		);
 	}
 
 
-	/** Build the default arguments for the current section
+	/**
+	 * Generate and appends the HTML for a new subsection based on options provided.
 	 *
-	 * @param mixed $tab The tab you are setting up; For use with identifying current tab and hiding/showing the tab.
-	 * @return string[]
+	 * @param string $section The section slug to add the section to.
+	 * @param array  $options name, description, indent, slim; Various options.
+	 * @return void
 	 */
-	public function add_new_subsection( string $section, array $options=[]) {
+	public function add_new_subsection( string $section, array $options = array() ) {
 
-		$name = (isset($options['name']) ? $options['name'] : false);
-		$description = (isset($options['description']) ? $options['description'] : false);
-		$indent = (isset($options['indent']) ? $options['indent'] === true : false);
-		$slim = (isset($options['slim']) ? $options['slim'] === true : false);
+		$name        = ( isset( $options['name'] ) ? $options['name'] : false );
+		$description = ( isset( $options['description'] ) ? $options['description'] : false );
+		$indent      = ( isset( $options['indent'] ) ? true === $options['indent'] : false );
+		$slim        = ( isset( $options['slim'] ) ? true === $options['slim'] : false );
 
 		add_settings_field(
-			'termageddon_usercentrics_end-section-'.Termageddon_Usercentrics::generate_random_string(5),
+			'termageddon_usercentrics_end-section-' . Termageddon_Usercentrics::generate_random_string( 5 ),
 			'	</th></tr></tbody></table>
 			</div>
 			<div class="tu-toggle-section">
-				<span class="tu-section-title">' . esc_html__( $name , 'termageddon-usercentrics') . ':</span>
-				'.(empty($description) ? '' : '<p>' . esc_html__( $description, 'termageddon-usercentrics' ) . '</p>').'
+				<span class="tu-section-title">' . esc_html( $name ) . ':</span>
+				' . ( empty( $description ) ? '' : '<p>' . wp_kses_post( $description ) . '</p>' ) . '
 			</div>
-			<div class="'.($indent ? 'tu-toggle-section' : 'tu-settings-section').($slim ? ' slim-section' : '').'">
+			<div class="' . ( $indent ? 'tu-toggle-section' : 'tu-settings-section' ) . ( $slim ? ' slim-section' : '' ) . '">
 				<table class="form-table" role="presentation">
 					<tbody>
 						<tr style="display: none">
@@ -252,6 +254,9 @@ class Termageddon_Usercentrics_Admin {
 	}
 
 
+	/** Generates and appends the beta label for a field.
+	 *
+	 *  @return string  */
 	public static function mark_as_beta() {
 		return ' <span class="tu-label-warning">BETA</span>';
 	}
@@ -378,16 +383,67 @@ class Termageddon_Usercentrics_Admin {
 			'' // sanitization function.
 		);
 
-		// BREAK SECTION FOR GEOLOCATION SETTINGS
-		$this->add_new_subsection('termageddon_usercentrics_section_settings', [
-			'name' => 'Integrations',
-			'description' => 'We love to partner with other plugin developers to improve support with their plugins. If you encounter an issue, please contact our support to let us know.',
-		]);
-		
-		// Disable Login.
+		// BREAK SECTION FOR GEOLOCATION SETTINGS.
+		$this->add_new_subsection(
+			'termageddon_usercentrics_section_settings',
+			array(
+				'name'        => 'Privacy Settings Link',
+				'description' => 'Giving users the ability to change their privacy/consent settings is a requirement under several privacy laws. Within your Termageddon account, if you selected (on page 1 of the Cookie Policy and Consent Tool questionnaire) to use the Privacy Settings hyperlink (instead of the \'fingerprint icon\'), you will see an additional script in the \'view embed code\' page that will need to be added to your website.</p>
+				<p>As an alternative to that additional script, you can simply use the [uc-privacysettings] shortcode, which will embed the privacy settings link. This is an easy way to add the Privacy Settings link within your global footer, for example. You can also pass in a text parameter to change the text of the link (for example, <code>[uc-privacysettings text="Change Privacy Settings"]</code>).',
+			)
+		);
+
+		// Privacy Settings Link Disable.
+		add_settings_field(
+			'termageddon_usercentrics_location_psl_hide',
+			__( 'Hide Privacy Settings Link when cookie consent tool is disabled', 'termageddon-usercentrics' ),
+			array( &$this, 'location_psl_disable_html' ), // function which prints the field.
+			'termageddon-usercentrics', // page slug.
+			'termageddon_usercentrics_section_settings', // section ID.
+			array(
+				'label_for'   => 'termageddon_usercentrics_location_psl_hide',
+				'description' => __( 'When enabled, the Privacy Settings link will be hidden from certain users, whether that be certain logged in users (via your selections above in the “Hide widget for:” area) or if you enabled geolocation and are hiding the consent tool from certain visitors. For example, if you enable the option to hide the consent tool for logged in administrator (and enable this toggle), the Privacy Settings link will <strong>not</strong> show to logged in administrators.  If you enable the option to hide the consent tool based on geolocation for certain users, the Privacy Settings link will no longer be displayed to those respective users as well.', 'termageddon-usercentrics' ),
+			)
+		);
+
+		register_setting(
+			'termageddon_usercentrics_settings', // settings group name.
+			'termageddon_usercentrics_location_psl_hide', // option name.
+			'' // sanitization function.
+		);
+
+		// Privacy Settings Link Alternative Implementation.
+		add_settings_field(
+			'termageddon_usercentrics_psl_alternate',
+			__( 'Privacy Settings Link - Alternative Implementation', 'termageddon-usercentrics' ),
+			array( &$this, 'psl_alternate_implementation' ), // function which prints the field.
+			'termageddon-usercentrics', // page slug.
+			'termageddon_usercentrics_section_settings', // section ID.
+			array(
+				'label_for'   => 'termageddon_usercentrics_psl_alternate',
+				'description' => __( 'For some theme builders including Divi, the footer (bottom bar) does not support shortcodes. If you are experiencing issues, use the following HTML code where you want to the privacy settings link to be instead of the shortcode and enable this option:', 'termageddon-usercentrics' ) . '<br><code>&lt;a id=&quot;usercentrics-psl&quot;&gt;Privacy Settings&lt;/a&gt;</code>',
+			)
+		);
+
+		register_setting(
+			'termageddon_usercentrics_settings', // settings group name.
+			'termageddon_usercentrics_psl_alternate', // option name.
+			'' // sanitization function.
+		);
+
+		// BREAK SECTION FOR GEOLOCATION SETTINGS.
+		$this->add_new_subsection(
+			'termageddon_usercentrics_section_settings',
+			array(
+				'name'        => 'Integrations',
+				'description' => 'We love to partner with other plugin developers to improve support with their plugins. If you encounter an issue, please contact our support to let us know.',
+			)
+		);
+
+		// Presto Player.
 		add_settings_field(
 			'termageddon_usercentrics_integration_presto_player',
-			__( 'Presto Player', 'termageddon-usercentrics' ).$this->mark_as_beta(),
+			__( 'Presto Player', 'termageddon-usercentrics' ) . $this->mark_as_beta(),
 			array( &$this, 'presto_player_support' ), // function which prints the field.
 			'termageddon-usercentrics', // page slug.
 			'termageddon_usercentrics_section_settings', // section ID.
@@ -515,11 +571,14 @@ class Termageddon_Usercentrics_Admin {
 			'' // sanitization function.
 		);
 
-		// BREAK SECTION FOR GEOLOCATION SETTINGS
-		$this->add_new_subsection('termageddon_usercentrics_section_geolocation', [
-			'name' => 'Geo-Location Settings',
-			'description' => 'If you are experiencing issues or unexpected behavior, toggle the "Enable Location Logging" option. Please contact our support if you have any questions.',
-		]);
+		// BREAK SECTION FOR GEOLOCATION SETTINGS.
+		$this->add_new_subsection(
+			'termageddon_usercentrics_section_geolocation',
+			array(
+				'name'        => 'Geo-Location Settings',
+				'description' => 'If you are experiencing issues or unexpected behavior, toggle the "Enable Location Logging" option. Please contact our support if you have any questions.',
+			)
+		);
 
 		// Enable Geolocation Debug Mode.
 		add_settings_field(
@@ -541,24 +600,6 @@ class Termageddon_Usercentrics_Admin {
 			'' // sanitization function.
 		);
 
-		// Privacy Settings Link Disable.
-		add_settings_field(
-			'termageddon_usercentrics_location_psl_hide',
-			__( 'Hide Privacy Settings Link when disabled', 'termageddon-usercentrics' ),
-			array( &$this, 'location_psl_disable_html' ), // function which prints the field.
-			'termageddon-usercentrics', // page slug.
-			'termageddon_usercentrics_section_geolocation', // section ID.
-			array(
-				'label_for'   => 'termageddon_usercentrics_location_psl_hide',
-				'description' => __( 'When enabled, the privacy settings link will be hidden alongside the plugin if the visitor is outside of the geo-location marked above.', 'termageddon-usercentrics' ),
-			)
-		);
-
-		register_setting(
-			'termageddon_usercentrics_settings', // settings group name.
-			'termageddon_usercentrics_location_psl_hide', // option name.
-			'' // sanitization function.
-		);
 		// Enable Geolocation AJAX Mode.
 		add_settings_field(
 			'termageddon_usercentrics_location_ajax',
@@ -651,20 +692,20 @@ class Termageddon_Usercentrics_Admin {
 
 		// Options.
 		$default     = ( isset( $args['default'] ) ? $args['default'] : false );
-		$label       = ( isset( $args['label'] ) ? $args['label'] : false );
+		$label       = ( isset( $args['label'] ) ? $args['label'] : '' );
 		$tip         = ( isset( $args['tip'] ) ? $args['tip'] : null );
 		$description = ( isset( $args['description'] ) ? $args['description'] : null );
 
 		// Is the option currently active?
 		$is_checked = get_option( $option_name, $default ) ? true : false;
 
-		echo '<input type="checkbox"  class="termageddon-checkbox wppd-ui-toggle' . ( $label ? ' label-' . esc_attr( $label ) : '' ) . '" id="' . esc_attr( $option_name ) . '" name="' . esc_attr( $option_name ) . '" value="1" ' . checked( 1, $is_checked, false ) . ' />';
+		echo '<input type="checkbox"  class="termageddon-checkbox wppd-ui-toggle' . ( ! empty( $label ) ? ' label-' . esc_attr( $label ) : '' ) . '" id="' . esc_attr( $option_name ) . '" name="' . esc_attr( $option_name ) . '" value="1" ' . checked( 1, $is_checked, false ) . ' />';
 
 		if ( $tip ) {
 			echo '<b class="wntip" data-title="' . esc_attr( $tip ) . '"> ? </b>';
 		}
 		if ( $description ) {
-			echo '<p>' . esc_html( $description ) . '</p>';
+			echo '<p>' . wp_kses_post( $description ) . '</p>';
 		}
 
 	}
@@ -701,7 +742,7 @@ class Termageddon_Usercentrics_Admin {
 		$args['label'] = 'hidden';
 		self::generate_checkbox( 'admin', 'disable', $args );
 	}
-	
+
 	/**
 	 * The HTML field for the admin disable checkbox.
 	 *
@@ -729,8 +770,16 @@ class Termageddon_Usercentrics_Admin {
 	 * @return void
 	 */
 	public function location_psl_disable_html( array $args ) {
-		$args['default'] = true;
 		self::generate_checkbox( 'psl_hide', 'location', $args );
+	}
+	/**
+	 * The HTML field for the psl hidden checkbox.
+	 *
+	 * @param array $args The arguments provided by the add_settings_field() method.
+	 * @return void
+	 */
+	public function psl_alternate_implementation( array $args ) {
+		self::generate_checkbox( 'alternate', 'psl', $args );
 	}
 	/**
 	 * The HTML field for the ajax mode checkbox.
