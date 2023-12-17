@@ -131,17 +131,25 @@ class Termageddon_Usercentrics_Admin {
 		}
 
 		// Display Error if geolocation failed.
-		if ( Termageddon_Usercentrics::check_for_download_errors() && Termageddon_Usercentrics::is_geoip_enabled() ) {
-			echo '<div class="notice notice-error">' .
-			'<p><strong>' . esc_html__( 'We were unable to download the database necessary for geolocation to your website. If you would like to use geolocation, please contact support for assistance and troubleshooting.', 'termageddon-usercentrics' ) . '</strong></p>'
-			. '</div>';
+		if ( Termageddon_Usercentrics::is_geoip_enabled() && Termageddon_Usercentrics::check_for_download_errors() ) {
+			echo '<div class="notice notice-error">
+				<p><strong>' . esc_html__( 'We were unable to download the database necessary for geolocation to your website. If you would like to use geolocation, please contact support for assistance and troubleshooting.', 'termageddon-usercentrics' ) . '</strong></p>
+			</div>';
+		}
+
+		// Check for geolocation enabled, but no locations enabled.
+		if ( Termageddon_Usercentrics::is_geoip_enabled() && ! Termageddon_Usercentrics::is_geoip_location_enabled() ) {
+			echo '<div class="notice notice-warning" id="no-geolocation-locations-selected-top">
+				<p><strong>' . esc_html__( 'Geo-Location is enabled, but no locations have been toggled on. This means that the cookie-consent will be hidden to all users.', 'termageddon-usercentrics' ) . '</strong></p>
+				<p><a href="?page=termageddon-usercentrics&tab=geolocation">' . esc_html__( 'Please go to geo-location settings to enable at least one location or to disable the geo-location feature.', 'termageddon-usercentrics' ) . '</a></p>
+			</div></a>';
 		}
 
 		// Display Estimated Location.
-		if ( Termageddon_Usercentrics::is_debug_mode_enabled() && Termageddon_Usercentrics::is_geoip_enabled() ) {
-			echo '<div class="notice notice-info">' .
-				'<p><strong>' . esc_html__( 'Location logging is enabled.', 'termageddon-usercentrics' ) . '</strong><br><br><strong>' . esc_html__( 'Your location', 'termageddon-usercentrics' ) . ':</strong><br> <em>' . esc_html( Termageddon_Usercentrics::get_location_displayname() ) . '</em> ' . esc_html__( 'with the IP Address of', 'termageddon-usercentrics' ) . ' <em>' . esc_html( Termageddon_Usercentrics::get_processed_ip_address() ) . '</em></p>'
-			. '</div>';
+		if ( Termageddon_Usercentrics::is_geoip_enabled() && Termageddon_Usercentrics::is_debug_mode_enabled() ) {
+			echo '<div class="notice notice-info">
+				<p><strong>' . esc_html__( 'Location logging is enabled.', 'termageddon-usercentrics' ) . '</strong><br><br><strong>' . esc_html__( 'Your location', 'termageddon-usercentrics' ) . ':</strong><br> <em>' . esc_html( Termageddon_Usercentrics::get_location_displayname() ) . '</em> ' . esc_html__( 'with the IP Address of', 'termageddon-usercentrics' ) . ' <em>' . esc_html( Termageddon_Usercentrics::get_processed_ip_address() ) . '</em></p>
+			</div>';
 		}
 
 		echo '<div class="wrap">
@@ -471,10 +479,16 @@ class Termageddon_Usercentrics_Admin {
 		add_settings_section(
 			'termageddon_usercentrics_section_geolocation', // section ID.
 			__( 'Geo-Location', 'termageddon-usercentrics' ) .
-			' <input type="checkbox"  class="termageddon-checkbox wppd-ui-toggle label-enabled" id="termageddon_usercentrics_toggle_geolocation" ' . checked( 1, $is_checked, false ) . ' />', // title (if needed).
+			' <input type="checkbox" class="termageddon-checkbox wppd-ui-toggle label-enabled" id="termageddon_usercentrics_toggle_geolocation" name="termageddon_usercentrics_geoip_enabled" value="1" ' . checked( 1, $is_checked, false ) . ' />', // title (if needed).
 			array( &$this, 'settings_location_html' ), // callback function (if needed).
 			'termageddon-usercentrics', // page slug.
 			$this->build_section_args( 'geolocation' ) // before and after sections.
+		);
+
+		register_setting(
+			'termageddon_usercentrics_settings', // settings group name.
+			'termageddon_usercentrics_geoip_enabled', // option name.
+			'' // sanitization function.
 		);
 
 		// ============================================ //
@@ -944,7 +958,10 @@ class Termageddon_Usercentrics_Admin {
 			<div class="tu-section-settings">
 				<div class="tu-toggle-section">
 					<div class="tu-section-title">' . esc_html__( 'Show widget if visitor is located in' ) . ':</div>
-					<div class="tu-section-title-helper">' . esc_html__( 'Not sure what to select? Review page 1 of your Privacy Policy questionnaire within' ) . ' <a href="https://app.termageddon.com" target="_blank">app.termageddon.com</a>.</div>';
+					<div class="tu-section-title-helper">' . esc_html__( 'Not sure what to select? Review page 1 of your Privacy Policy questionnaire within' ) . ' <a href="https://app.termageddon.com" target="_blank">app.termageddon.com</a>.</div>
+					<div class="notice-inline notice-alt notice-warning" id="no-geolocation-locations-selected" style="display:none">
+						<p><strong>' . esc_html__( 'Geo-Location is enabled, but no locations have been toggled on. This means that the cookie-consent will be hidden to all users.', 'termageddon-usercentrics' ) . '</strong></p>
+					</div></a>';
 
 	}
 

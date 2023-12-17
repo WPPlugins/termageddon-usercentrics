@@ -321,7 +321,7 @@ class Termageddon_Usercentrics {
 	 * @return string $randomString - The randomized string
 	 */
 	public static function generate_random_string( int $length = 10, array $options = array() ) {
-		$type = ( isset( $options['type'] ) ? $options['type'] : null );
+		$type = ( isset( $options['type'] ) ? $options['type'] : '' );
 		switch ( strtolower( $type ) ) {
 			case 'letters':
 				$characters = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
@@ -876,17 +876,35 @@ class Termageddon_Usercentrics {
 		return trim( ( ! empty( $city ) ? $city . ', ' : '' ) . ( ! empty( $state ) ? $state . ' ' : '' ) . ( ! empty( $country ) ? $country . '' : '' ) );
 	}
 
-	/** Identifies if any geoip location is enabled.
+
+
+	/** Identifies if any geoip location is enabled, despite if the locations are enabled.
 	 *
 	 * @return bool
 	 */
-	public static function is_geoip_enabled(): bool {
+	public static function is_geoip_location_enabled(): bool {
 		$show_in_eu         = get_option( 'termageddon_usercentrics_show_in_eu', false ) ? true : false;
 		$show_in_uk         = get_option( 'termageddon_usercentrics_show_in_uk', false ) ? true : false;
 		$show_in_canada     = get_option( 'termageddon_usercentrics_show_in_canada', false ) ? true : false;
 		$show_in_california = get_option( 'termageddon_usercentrics_show_in_california', false ) ? true : false;
 		$show_in_virginia   = get_option( 'termageddon_usercentrics_show_in_virginia', false ) ? true : false;
 		return ( $show_in_eu || $show_in_uk || $show_in_canada || $show_in_california || $show_in_virginia );
+	}
+
+	/** Identifies if user has enabled geoip location toggle.
+	 *
+	 * @return bool
+	 */
+	public static function is_geoip_enabled(): bool {
+		$enabled = get_option( 'termageddon_usercentrics_geoip_enabled', 'not-exists' );
+		if ( 'not-exists' === $enabled ) {
+			$enabled = self::is_geoip_location_enabled();
+
+			update_option( 'termageddon_usercentrics_geoip_enabled', $enabled ? '1' : '' );// Update value based on currently existing implementation.
+			return $enabled;
+		} else { // Otherwise, return new option value.
+			return $enabled;
+		}
 	}
 
 

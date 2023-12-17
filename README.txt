@@ -4,7 +4,7 @@ Donate link: https://termageddon.com
 Tags: termageddon, cookie, consent, embed
 Requires at least: 3.0.1
 Tested up to: 6.2.2
-Stable tag: 1.3.4
+Stable tag: 1.3.5
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -25,6 +25,11 @@ If you wish to place a privacy settings link in the footer or anywhere else, you
 **Please note**: When GeoIP is enabled, you will be collecting IP addresses for the purposes of determining which cookie consent solution (or lack thereof) to provide to each website visitor (CPRA cookie consent, GDPR cookie consent, UK DPA consent or none), based on their location. A cookie will then be placed on the user's browser to log their session, which helps improve page load speed when the user visits other pages on the website. You should ensure that you are in compliance with all applicable privacy laws prior to installing this plugin (or any other technologies on your website). To opt out of this feature, keep all GeoIP checkboxes unchecked (default).
 
 == Changelog ==
+
+= 1.3.5 =
+
+-   [ADD] When disabling geolocation, and then re-enabling it in the future, it will now keep your settings so you do not have to reset it up each time.
+-   [FIX] Fixed a Deprectated PHP warning being thrown for PHP8.
 
 = 1.3.4 =
 

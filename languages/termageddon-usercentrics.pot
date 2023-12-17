@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Termageddon + Usercentrics\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2023-06-27 04:32+0000\n"
+"POT-Creation-Date: 2023-08-05 18:28+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: \n"
@@ -16,32 +16,32 @@ msgstr ""
 "X-Loco-Version: 2.6.2; wp-6.0\n"
 "X-Domain: termageddon-usercentrics"
 
-#: admin/class-termageddon-usercentrics-admin.php:335
+#: admin/class-termageddon-usercentrics-admin.php:343
 msgid "Administrators"
 msgstr ""
 
-#: admin/class-termageddon-usercentrics-admin.php:170
+#: admin/class-termageddon-usercentrics-admin.php:178
 msgid "Advanced Configuration & Troubleshooting"
 msgstr ""
 
-#: admin/class-termageddon-usercentrics-admin.php:541
+#: admin/class-termageddon-usercentrics-admin.php:555
 msgid "California (CPRA)"
 msgstr ""
 
-#: admin/class-termageddon-usercentrics-admin.php:523
+#: admin/class-termageddon-usercentrics-admin.php:537
 msgid "Canada (PIPEDA)"
 msgstr ""
 
 #. section ID.
-#: admin/class-termageddon-usercentrics-admin.php:633
+#: admin/class-termageddon-usercentrics-admin.php:647
 msgid "Control Panel"
 msgstr ""
 
-#: admin/class-termageddon-usercentrics-admin.php:904
+#: admin/class-termageddon-usercentrics-admin.php:918
 msgid "Cookie Policy and Consent Solution"
 msgstr ""
 
-#: admin/class-termageddon-usercentrics-admin.php:172
+#: admin/class-termageddon-usercentrics-admin.php:180
 msgid "Debug Information"
 msgstr ""
 
@@ -51,36 +51,36 @@ msgid ""
 "controlling visibility for logged in users and admins."
 msgstr ""
 
-#: admin/class-termageddon-usercentrics-admin.php:353
+#: admin/class-termageddon-usercentrics-admin.php:361
 msgid "Editors"
 msgstr ""
 
-#: admin/class-termageddon-usercentrics-admin.php:162
-#: admin/class-termageddon-usercentrics-admin.php:298
+#: admin/class-termageddon-usercentrics-admin.php:170
+#: admin/class-termageddon-usercentrics-admin.php:306
 msgid "Embed Code"
 msgstr ""
 
-#: admin/class-termageddon-usercentrics-admin.php:586
+#: admin/class-termageddon-usercentrics-admin.php:600
 msgid "Enable location logging"
 msgstr ""
 
-#: admin/class-termageddon-usercentrics-admin.php:606
+#: admin/class-termageddon-usercentrics-admin.php:620
 msgid "Enable page caching support via AJAX"
 msgstr ""
 
-#: admin/class-termageddon-usercentrics-admin.php:647
+#: admin/class-termageddon-usercentrics-admin.php:661
 msgid "Error Count"
 msgstr ""
 
-#: admin/class-termageddon-usercentrics-admin.php:183
+#: admin/class-termageddon-usercentrics-admin.php:191
 msgid "Error Information"
 msgstr ""
 
-#: admin/class-termageddon-usercentrics-admin.php:665
+#: admin/class-termageddon-usercentrics-admin.php:679
 msgid "Error List"
 msgstr ""
 
-#: admin/class-termageddon-usercentrics-admin.php:487
+#: admin/class-termageddon-usercentrics-admin.php:501
 msgid "European Union & European Economic Area (GDPR)"
 msgstr ""
 
@@ -88,7 +88,7 @@ msgstr ""
 msgid "Every Month"
 msgstr ""
 
-#: admin/class-termageddon-usercentrics-admin.php:424
+#: admin/class-termageddon-usercentrics-admin.php:432
 msgid ""
 "For some theme builders including Divi, the footer (bottom bar) does not "
 "support shortcodes. If you are experiencing issues, use the following HTML "
@@ -97,36 +97,43 @@ msgid ""
 msgstr ""
 
 #. section ID.
-#: admin/class-termageddon-usercentrics-admin.php:164
-#: admin/class-termageddon-usercentrics-admin.php:473
+#: admin/class-termageddon-usercentrics-admin.php:172
+#: admin/class-termageddon-usercentrics-admin.php:481
 msgid "Geo-Location"
 msgstr ""
 
-#: admin/class-termageddon-usercentrics-admin.php:177
+#: admin/class-termageddon-usercentrics-admin.php:143
+#: admin/class-termageddon-usercentrics-admin.php:963
+msgid ""
+"Geo-Location is enabled, but no locations have been toggled on. This means "
+"that the cookie-consent will be hidden to all users."
+msgstr ""
+
+#: admin/class-termageddon-usercentrics-admin.php:185
 msgid "Geolocation Database Directory Writable"
 msgstr ""
 
-#: admin/class-termageddon-usercentrics-admin.php:175
+#: admin/class-termageddon-usercentrics-admin.php:183
 msgid "Geolocation Database Exists"
 msgstr ""
 
-#: admin/class-termageddon-usercentrics-admin.php:178
+#: admin/class-termageddon-usercentrics-admin.php:186
 msgid "Geolocation Database Last Updated"
 msgstr ""
 
-#: admin/class-termageddon-usercentrics-admin.php:179
+#: admin/class-termageddon-usercentrics-admin.php:187
 msgid "Geolocation Database Next Update"
 msgstr ""
 
-#: admin/class-termageddon-usercentrics-admin.php:174
+#: admin/class-termageddon-usercentrics-admin.php:182
 msgid "Geolocation Database Path"
 msgstr ""
 
-#: admin/class-termageddon-usercentrics-admin.php:176
+#: admin/class-termageddon-usercentrics-admin.php:184
 msgid "Geolocation Database Readable"
 msgstr ""
 
-#: admin/class-termageddon-usercentrics-admin.php:399
+#: admin/class-termageddon-usercentrics-admin.php:407
 msgid "Hide Privacy Settings Link when cookie consent tool is disabled"
 msgstr ""
 
@@ -134,40 +141,46 @@ msgstr ""
 msgid "https://termageddon.com"
 msgstr ""
 
-#: admin/class-termageddon-usercentrics-admin.php:922
+#: admin/class-termageddon-usercentrics-admin.php:936
 msgid "If you are using the Divi theme"
 msgstr ""
 
-#: admin/class-termageddon-usercentrics-admin.php:921
+#: admin/class-termageddon-usercentrics-admin.php:935
 msgid ""
 "If you would like to remove Usercentrics for logged in users such as admins, "
 "you can do so below."
 msgstr ""
 
-#: admin/class-termageddon-usercentrics-admin.php:154
+#: admin/class-termageddon-usercentrics-admin.php:162
 msgid "Invalid tab. Please check the link and try again."
 msgstr ""
 
-#: admin/class-termageddon-usercentrics-admin.php:143
+#: admin/class-termageddon-usercentrics-admin.php:151
 msgid "Location logging is enabled."
 msgstr ""
 
-#: admin/class-termageddon-usercentrics-admin.php:371
+#: admin/class-termageddon-usercentrics-admin.php:379
 msgid "Logged-in Users"
 msgstr ""
 
-#: admin/class-termageddon-usercentrics-admin.php:446
+#: admin/class-termageddon-usercentrics-admin.php:144
+msgid ""
+"Please go to geo-location settings to enable at least one location or to "
+"disable the geo-location feature."
+msgstr ""
+
+#: admin/class-termageddon-usercentrics-admin.php:454
 msgid "Presto Player"
 msgstr ""
 
-#: admin/class-termageddon-usercentrics-admin.php:418
+#: admin/class-termageddon-usercentrics-admin.php:426
 msgid "Privacy Settings Link - Alternative Implementation"
 msgstr ""
 
 #. section ID.
 #: includes/class-termageddon-usercentrics.php:378
-#: admin/class-termageddon-usercentrics-admin.php:163
-#: admin/class-termageddon-usercentrics-admin.php:326
+#: admin/class-termageddon-usercentrics-admin.php:171
+#: admin/class-termageddon-usercentrics-admin.php:334
 msgid "Settings"
 msgstr ""
 
@@ -176,35 +189,35 @@ msgid "Termageddon"
 msgstr ""
 
 #. Name of the plugin
-#: admin/class-termageddon-usercentrics-admin.php:148
+#: admin/class-termageddon-usercentrics-admin.php:156
 msgid "Termageddon + Usercentrics"
 msgstr ""
 
-#: admin/class-termageddon-usercentrics-admin.php:170
+#: admin/class-termageddon-usercentrics-admin.php:178
 msgid ""
 "This panel is for advanced configuration and troubleshooting. Please contact "
 "support before using any features on this panel."
 msgstr ""
 
-#: admin/class-termageddon-usercentrics-admin.php:958
+#: admin/class-termageddon-usercentrics-admin.php:975
 msgid ""
 "To reset any of the backend variables, update the values below and save your "
 "changes."
 msgstr ""
 
-#: admin/class-termageddon-usercentrics-admin.php:505
+#: admin/class-termageddon-usercentrics-admin.php:519
 msgid "United Kingdom (UK DPA)"
 msgstr ""
 
-#: admin/class-termageddon-usercentrics-admin.php:903
+#: admin/class-termageddon-usercentrics-admin.php:917
 msgid "Upon generating your "
 msgstr ""
 
-#: admin/class-termageddon-usercentrics-admin.php:889
+#: admin/class-termageddon-usercentrics-admin.php:903
 msgid "Upon saving, all previous errors in the log will be deleted."
 msgstr ""
 
-#: admin/class-termageddon-usercentrics-admin.php:559
+#: admin/class-termageddon-usercentrics-admin.php:573
 msgid "Virginia (VCDPA)"
 msgstr ""
 
@@ -215,7 +228,7 @@ msgid ""
 "assistance and troubleshooting."
 msgstr ""
 
-#: admin/class-termageddon-usercentrics-admin.php:405
+#: admin/class-termageddon-usercentrics-admin.php:413
 msgid ""
 "When enabled, the Privacy Settings link will be hidden from certain users, "
 "whether that be certain logged in users (via your selections above in the "
@@ -228,19 +241,19 @@ msgid ""
 "displayed to those respective users as well."
 msgstr ""
 
-#: admin/class-termageddon-usercentrics-admin.php:592
+#: admin/class-termageddon-usercentrics-admin.php:606
 msgid ""
 "When enabled, the visitor's location can be viewed in the browser console, "
 "allowing easier testing & troubleshooting."
 msgstr ""
 
-#: admin/class-termageddon-usercentrics-admin.php:612
+#: admin/class-termageddon-usercentrics-admin.php:626
 msgid ""
 "When enabled, the visitor's location is checked via javascript to allow "
 "support for page caching."
 msgstr ""
 
-#: admin/class-termageddon-usercentrics-admin.php:940
+#: admin/class-termageddon-usercentrics-admin.php:954
 msgid ""
 "When enabled, you will be collecting IP addresses for the purposes of "
 "determining which cookie consent solution (or lack thereof) to provide to "
@@ -252,24 +265,24 @@ msgid ""
 "this feature (or any other technologies on your website)."
 msgstr ""
 
-#: admin/class-termageddon-usercentrics-admin.php:143
+#: admin/class-termageddon-usercentrics-admin.php:151
 msgid "with the IP Address of"
 msgstr ""
 
-#: admin/class-termageddon-usercentrics-admin.php:905
+#: admin/class-termageddon-usercentrics-admin.php:919
 msgid ""
 "within your Termageddon account, you will be brought to the \"View embed "
 "code\" page.  Copy the embed code listed under \"Usercentrics cookie consent "
 "tool embedding instructions\" and paste it below:"
 msgstr ""
 
-#: admin/class-termageddon-usercentrics-admin.php:923
+#: admin/class-termageddon-usercentrics-admin.php:937
 msgid ""
 "you will need to enable at least one of the settings below to ensure logged "
 "in users/admins can properly use the “Enable Visual Builder” feature "
 "provided by Divi when editing the design of a webpage."
 msgstr ""
 
-#: admin/class-termageddon-usercentrics-admin.php:143
+#: admin/class-termageddon-usercentrics-admin.php:151
 msgid "Your location"
 msgstr ""

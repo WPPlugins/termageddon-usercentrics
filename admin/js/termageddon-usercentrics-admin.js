@@ -47,10 +47,6 @@ jQuery(function ($) {
 		geolocationToggle
 			.off("change.tu")
 			.on("change.tu", function () {
-				//Update Toggles to match state.
-				if (initialLoad)
-					policyToggles.prop("checked", $(this).is(":checked"));
-
 				if ($(this).is(":checked")) {
 					//Show Sections
 					$(
@@ -68,8 +64,16 @@ jQuery(function ($) {
 		policyToggles
 			.off("change.tu")
 			.on("change.tu", function () {
-				//Update the toggle to match the state of all of the toggles.
-				geolocationToggle.prop("checked", policyToggles.is(":checked"));
+				//Update the master toggle to match the state of all of the toggles.
+				if (policyToggles.is(":checked")) {
+					jQuery(
+						"#no-geolocation-locations-selected,#no-geolocation-locations-selected-top"
+					).slideUp(animationSpeed);
+				} else {
+					jQuery("#no-geolocation-locations-selected").slideDown(
+						animationSpeed
+					);
+				}
 			})
 			.trigger("change");
 	}

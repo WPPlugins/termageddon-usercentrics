@@ -150,3 +150,16 @@ input[type="checkbox"].wppd-ui-toggle.label-enabled:checked:after {
 	content: "ENABLED";
 	text-indent: -14px;
 }
+
+.notice-inline {
+	border-top: 1px solid #c3c4c7;
+	border-bottom: 1px solid #c3c4c7;
+	border-right: 1px solid #c3c4c7;
+	border-left-width: 4px;
+	border-left-style: solid;
+
+	background: #fff;
+	box-shadow: 0 1px 1px rgba(0, 0, 0, 0.04);
+	margin: 5px 15px 2px;
+	padding: 1px 12px;
+}
