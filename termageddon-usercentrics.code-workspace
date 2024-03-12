@@ -5,6 +5,9 @@
 		},
 		{
 			"path": "../../uploads"
+		},
+		{
+			"path": "../../../../svn/termageddon-usercentrics"
 		}
 	],
 	"settings": {

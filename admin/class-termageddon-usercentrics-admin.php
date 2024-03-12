@@ -185,6 +185,7 @@ class Termageddon_Usercentrics_Admin {
 			$message_list[] = esc_html__( 'Geolocation Database Directory Writable', 'termageddon-usercentrics' ) . ':' . PHP_EOL . ( is_writable( dirname( Termageddon_Usercentrics::get_maxmind_db_path() ) ) ? 'true' : 'false' );
 			$message_list[] = esc_html__( 'Geolocation Database Last Updated', 'termageddon-usercentrics' ) . ': ' . PHP_EOL . Termageddon_Usercentrics::get_maxmind_db_last_updated();
 			$message_list[] = esc_html__( 'Geolocation Database Next Update', 'termageddon-usercentrics' ) . ': ' . PHP_EOL . Termageddon_Usercentrics::get_maxmind_db_next_update();
+			$message_list[] = esc_html__( 'Allowed HTML Tags', 'termageddon-usercentrics' ) . ': ' . PHP_EOL . Termageddon_Usercentrics::get_allowed_html_kses();
 			echo '<textarea readonly rows="17" style="width: 100%;">' . esc_textarea( implode( PHP_EOL . PHP_EOL, $message_list ) ) . '</textarea>';
 
 			if ( Termageddon_Usercentrics::count_download_errors() > 0 ) {
@@ -448,10 +449,29 @@ class Termageddon_Usercentrics_Admin {
 			)
 		);
 
+		// Divi Video Overlay Integration Player.
+		add_settings_field(
+			'termageddon_usercentrics_integration_divi_video',
+			__( 'Divi Video Player Integration', 'termageddon-usercentrics' ) . $this->mark_as_beta() . '<br>
+			<em>' . __( 'This resolves and improves the cookie-consent implementation when using an image placeholder overlay for the Divi video embed.', 'termageddon-usercentrics' ) . '</em>',
+			array( &$this, 'divi_video_support' ), // function which prints the field.
+			'termageddon-usercentrics', // page slug.
+			'termageddon_usercentrics_section_settings', // section ID.
+			array(
+				'label_for' => 'termageddon_usercentrics_integration_divi_video',
+			)
+		);
+
+		register_setting(
+			'termageddon_usercentrics_settings', // settings group name.
+			'termageddon_usercentrics_integration_divi_video', // option name.
+			'' // sanitization function.
+		);
+
 		// Presto Player.
 		add_settings_field(
 			'termageddon_usercentrics_integration_presto_player',
-			__( 'Presto Player', 'termageddon-usercentrics' ) . $this->mark_as_beta(),
+			__( 'Presto Player', 'termageddon-usercentrics' ),
 			array( &$this, 'presto_player_support' ), // function which prints the field.
 			'termageddon-usercentrics', // page slug.
 			'termageddon_usercentrics_section_settings', // section ID.
@@ -552,7 +572,7 @@ class Termageddon_Usercentrics_Admin {
 		// Show only in California.
 		add_settings_field(
 			'termageddon_usercentrics_show_in_california',
-			__( 'California (CPRA)', 'termageddon-usercentrics' ),
+			__( 'California (CPRA or CIPA)', 'termageddon-usercentrics' ),
 			array( &$this, 'show_in_california_html' ), // function which prints the field.
 			'termageddon-usercentrics', // page slug.
 			'termageddon_usercentrics_section_geolocation', // section ID.
@@ -763,6 +783,17 @@ class Termageddon_Usercentrics_Admin {
 	 * @param array $args The arguments provided by the add_settings_field() method.
 	 * @return void
 	 */
+	public function divi_video_support( array $args ) {
+		$args['label'] = 'enabled';
+		self::generate_checkbox( 'divi_video', 'integration', $args );
+	}
+
+	/**
+	 * The HTML field for the admin disable checkbox.
+	 *
+	 * @param array $args The arguments provided by the add_settings_field() method.
+	 * @return void
+	 */
 	public function presto_player_support( array $args ) {
 		$args['label'] = 'enabled';
 		self::generate_checkbox( 'presto_player', 'integration', $args );
@@ -951,8 +982,12 @@ class Termageddon_Usercentrics_Admin {
 	public function settings_location_html() {
 
 		echo '<p>' .
-				esc_html__( 'When enabled, you will be collecting IP addresses for the purposes of determining which cookie consent solution (or lack thereof) to provide to each website visitor (CPRA cookie consent, GDPR cookie consent, UK DPA consent or none), based on their location. A cookie will then be placed on the user\'s browser to cache their location, which helps improve page load speed when the user visits other pages on the website. You should ensure that you are in compliance with all applicable privacy laws prior to using this feature (or any other technologies on your website).', 'termageddon-usercentrics' ) .
-			'</p>';
+			esc_html__( 'When enabled, you will be collecting IP addresses for the purposes of determining which cookie consent solution (or lack thereof) to provide to each website visitor (CPRA or CIPA cookie consent, GDPR cookie consent, UK DPA consent or none), based on their location. A cookie will then be placed on the user\'s browser to cache their location, which helps improve page load speed when the user visits other pages on the website. You should ensure that you are in compliance with all applicable privacy laws prior to using this feature (or any other technologies on your website).', 'termageddon-usercentrics' ) .
+		'</p>';
+
+		echo '<p>' .
+			esc_html__( 'Not sure what to select? Review', 'termageddon-usercentrics' ) . ' <a href="https://termageddon.freshdesk.com/support/solutions/articles/66000503289-how-to-activate-a-cookie-policy-and-cookie-consent-solution" target="_blank">' . esc_html__( 'this article', 'termageddon-usercentrics' ) . '</a>' . ' ' . esc_html__( 'along with page 1 of your Privacy Policy questionnaire within ', 'termageddon-usercentrics' ) . '<a href="https://app.termageddon.com/home" target="_blank">app.termageddon.com</a>.' .
+		'</p>';
 
 			echo '
 			<div class="tu-section-settings">

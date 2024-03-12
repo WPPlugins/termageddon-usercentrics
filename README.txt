@@ -1,10 +1,10 @@
 === Plugin Name ===
 Contributors: dintriglia
 Donate link: https://termageddon.com
-Tags: termageddon, cookie, consent, embed
+Tags: termageddon, cookie, consent, embed, usercentrics
 Requires at least: 3.0.1
-Tested up to: 6.4.2
-Stable tag: 1.3.7
+Tested up to: 6.4.3
+Stable tag: 1.3.8
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -22,9 +22,15 @@ As of v1.2.0, the plugin can check the visitor's location via AJAX to allow the 
 
 If you wish to place a privacy settings link in the footer or anywhere else, you can use the [uc-privacysettings] shortcode.
 
-**Please note**: When GeoIP is enabled, you will be collecting IP addresses for the purposes of determining which cookie consent solution (or lack thereof) to provide to each website visitor (CPRA cookie consent, GDPR cookie consent, UK DPA consent or none), based on their location. A cookie will then be placed on the user's browser to log their session, which helps improve page load speed when the user visits other pages on the website. You should ensure that you are in compliance with all applicable privacy laws prior to installing this plugin (or any other technologies on your website). To opt out of this feature, keep all GeoIP checkboxes unchecked (default).
+**Please note**: When GeoIP is enabled, you will be collecting IP addresses for the purposes of determining which cookie consent solution (or lack thereof) to provide to each website visitor (CPRA or CIPA cookie consent, GDPR cookie consent, UK DPA consent or none), based on their location. A cookie will then be placed on the user's browser to log their session, which helps improve page load speed when the user visits other pages on the website. You should ensure that you are in compliance with all applicable privacy laws prior to installing this plugin (or any other technologies on your website). To opt out of this feature, keep all GeoIP checkboxes unchecked (default).
 
 == Changelog ==
+
+= 1.3.8 =
+
+-   [ADD] Added support for CIPA in California.
+-   [ADD] Added Divi Video Integration Support to improve image overlay placeholder handling when consent is required.
+-   [ADD] Added documentation link for Geo-Location.
 
 = 1.3.7 =
 

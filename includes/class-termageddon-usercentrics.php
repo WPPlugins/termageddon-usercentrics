@@ -81,6 +81,34 @@ class Termageddon_Usercentrics {
 	}
 
 	/**
+	 * The wp_kses() allowed html for any echoed code.
+	 *
+	 * @since    1.1.1
+	 * @access   private
+	 * @var      string    $allowed_html    The array of allowed html tags passed into the wp_kses function.
+	 */
+	public const ALLOWED_HTML = array(
+		'link'   => array(
+			'rel'   => array(),
+			'href'  => array(),
+			'as'    => array(),
+			'value' => array(),
+		),
+		'script' => array(
+			'type'              => array(),
+			'id'                => array(),
+			'src'               => array(),
+			'data-settings-id'  => array(),
+			'data-usercentrics' => array(),
+			'data-version'      => array(),
+			'async'             => array(),
+		),
+		'style'  => array(
+			'id' => array(),
+		),
+	);
+
+	/**
 	 * Load the required dependencies for this plugin.
 	 *
 	 * Include the following files that make up the plugin:
@@ -873,6 +901,12 @@ class Termageddon_Usercentrics {
 		}
 
 		return trim( ( ! empty( $city ) ? $city . ', ' : '' ) . ( ! empty( $state ) ? $state . ' ' : '' ) . ( ! empty( $country ) ? $country . '' : '' ) );
+	}
+
+
+	public static function get_allowed_html_kses(): string {
+		$allowed = wp_kses_allowed_html( self::ALLOWED_HTML );
+		return json_encode( $allowed, JSON_PRETTY_PRINT );
 	}
 
 

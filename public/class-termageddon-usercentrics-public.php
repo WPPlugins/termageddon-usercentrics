@@ -40,34 +40,6 @@ class Termageddon_Usercentrics_Public {
 	private $version;
 
 	/**
-	 * The wp_kses() allowed html for any echoed code.
-	 *
-	 * @since    1.1.1
-	 * @access   private
-	 * @var      string    $allowed_html    The array of allowed html tags passed into the wp_kses function.
-	 */
-	private const ALLOWED_HTML = array(
-		'link'   => array(
-			'rel'   => array(),
-			'href'  => array(),
-			'as'    => array(),
-			'value' => array(),
-		),
-		'script' => array(
-			'type'              => array(),
-			'id'                => array(),
-			'src'               => array(),
-			'data-settings-id'  => array(),
-			'data-usercentrics' => array(),
-			'data-version'      => array(),
-			'async'             => array(),
-		),
-		'style'  => array(
-			'id' => array(),
-		),
-	);
-
-	/**
 	 * Initialize the class and set its properties.
 	 *
 	 * @since    1.0.0
@@ -138,7 +110,7 @@ class Termageddon_Usercentrics_Public {
 
 		// Output to HTML HEAD.
 		echo '<!-- TERMAGEDDON + USERCENTRICS (DISABLED) -->';
-		echo wp_kses( $script, self::ALLOWED_HTML );
+		echo wp_kses( $script, Termageddon_Usercentrics::ALLOWED_HTML );
 		echo '<!-- END TERMAGEDDON + USERCENTRICS -->';
 	}
 
@@ -225,6 +197,17 @@ class Termageddon_Usercentrics_Public {
 		  </script>';
 		}
 
+		// Divi Video Player Integration Javascript.
+		if ( Termageddon_Usercentrics::is_integration_enabled( 'divi_video' ) ) {
+			$script .= '<script type="application/javascript" id="uc-integration-divi-video">
+window.addEventListener(\'load\', function () {
+	jQuery(\'div.et_pb_video_overlay_hover\').on(\'click\', function(e) {
+		jQuery(this).closest(\'div.et_pb_video_overlay\').hide()
+	}).find(\'a.et_pb_video_play\').attr(\'href\', \'javascript:void(0)\')
+	})
+</script>';
+		}
+
 		// Presto Player Integration Javascript.
 		if ( Termageddon_Usercentrics::is_integration_enabled( 'presto_player' ) ) {
 			$script .= '<script type="application/javascript" id="uc-integration-presto-player">
@@ -240,7 +223,7 @@ class Termageddon_Usercentrics_Public {
 
 		// Output to HTML HEAD.
 		echo '<!-- TERMAGEDDON + USERCENTRICS -->';
-		echo wp_kses( $script, self::ALLOWED_HTML );
+		echo wp_kses( $script, Termageddon_Usercentrics::ALLOWED_HTML );
 		echo '<!-- END TERMAGEDDON + USERCENTRICS -->';
 
 	}
