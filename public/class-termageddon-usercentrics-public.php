@@ -62,7 +62,7 @@ class Termageddon_Usercentrics_Public {
 
 		// Load AJAX Mode scripts.
 		if ( Termageddon_Usercentrics::is_ajax_mode_enabled() ) {
-			wp_enqueue_script( $this->plugin_name . '_ajax', plugin_dir_url( __FILE__ ) . 'js/termageddon-usercentrics-ajax.min.js', array( 'jquery' ), $this->version );
+			wp_enqueue_script( $this->plugin_name . '_ajax', plugin_dir_url( __FILE__ ) . 'js/termageddon-usercentrics-ajax.min.js', array( 'jquery' ), $this->version, false );
 
 			// Load ajax params for nonce.
 			$nonce    = wp_create_nonce( $this->plugin_name . '_ajax_nonce' );
@@ -89,6 +89,13 @@ class Termageddon_Usercentrics_Public {
 		// Load Alternate PSL Logic.
 		if ( Termageddon_Usercentrics::should_use_alternate_psl() ) {
 			add_action( 'wp_footer', array( $this, 'replace_usercentrics_psl_with_shortcode' ) );
+		}
+
+		// Check for requirement of needing jQuery.
+		if ( Termageddon_Usercentrics::is_integration_enabled( 'divi_video' )
+		  || Termageddon_Usercentrics::should_use_alternate_psl()
+		) {
+			wp_enqueue_script( 'jquery' );
 		}
 	}
 
