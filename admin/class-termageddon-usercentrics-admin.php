@@ -392,7 +392,7 @@ class Termageddon_Usercentrics_Admin {
 			'' // sanitization function.
 		);
 
-		// BREAK SECTION FOR GEOLOCATION SETTINGS.
+		// BREAK SECTION FOR PSL SETTINGS.
 		$this->add_new_subsection(
 			'termageddon_usercentrics_section_settings',
 			array(
@@ -440,7 +440,7 @@ class Termageddon_Usercentrics_Admin {
 			'' // sanitization function.
 		);
 
-		// BREAK SECTION FOR GEOLOCATION SETTINGS.
+		// BREAK SECTION FOR INTEGRATION SETTINGS.
 		$this->add_new_subsection(
 			'termageddon_usercentrics_section_settings',
 			array(
@@ -483,6 +483,34 @@ class Termageddon_Usercentrics_Admin {
 		register_setting(
 			'termageddon_usercentrics_settings', // settings group name.
 			'termageddon_usercentrics_integration_presto_player', // option name.
+			'' // sanitization function.
+		);
+
+		// BREAK SECTION FOR OTHER SETTINGS.
+		$this->add_new_subsection(
+			'termageddon_usercentrics_section_settings',
+			array(
+				'name'        => 'Other Settings',
+				'description' => 'This section contains various other settings that can be adjusted for this plugin.',
+			)
+		);
+
+		// Privacy Settings Link Disable.
+		add_settings_field(
+			'termageddon_usercentrics_disable_troubleshooting',
+			__( 'Disable for Troubleshooting', 'termageddon-usercentrics' ),
+			array( &$this, 'disable_troubleshooting_html' ), // function which prints the field.
+			'termageddon-usercentrics', // page slug.
+			'termageddon_usercentrics_section_settings', // section ID.
+			array(
+				'label_for'   => 'termageddon_usercentrics_disable_troubleshooting',
+				'description' => __( 'When enabled, this feature allows you to disable the consent tool for all site visitors, however by adding <code>?enable-usercentrics</code> to the end of a URL, the consent tool will load, allowing you to troubleshoot any issues (or to reach out to Termageddon support to help assist with troubleshooting)', 'termageddon-usercentrics' ),
+			)
+		);
+
+		register_setting(
+			'termageddon_usercentrics_settings', // settings group name.
+			'termageddon_usercentrics_disable_troubleshooting', // option name.
 			'' // sanitization function.
 		);
 	}
@@ -818,13 +846,22 @@ class Termageddon_Usercentrics_Admin {
 		self::generate_checkbox( 'psl_hide', 'location', $args );
 	}
 	/**
-	 * The HTML field for the psl hidden checkbox.
+	 * The HTML field for the psl alternate implementation checkbox.
 	 *
 	 * @param array $args The arguments provided by the add_settings_field() method.
 	 * @return void
 	 */
 	public function psl_alternate_implementation( array $args ) {
 		self::generate_checkbox( 'alternate', 'psl', $args );
+	}
+	/**
+	 * The HTML field for the disable troubleshooting checkbox.
+	 *
+	 * @param array $args The arguments provided by the add_settings_field() method.
+	 * @return void
+	 */
+	public function disable_troubleshooting_html( array $args ) {
+		self::generate_checkbox( 'troubleshooting', 'disable', $args );
 	}
 	/**
 	 * The HTML field for the ajax mode checkbox.

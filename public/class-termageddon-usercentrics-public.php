@@ -154,6 +154,11 @@ class Termageddon_Usercentrics_Public {
 			return self::disable_termageddon_script();
 		}
 
+		// Check for Disable for troubleshooting while validating query param.
+		if (Termageddon_Usercentrics::is_disabled_for_troubleshooting()) {
+			return self::disable_termageddon_script();
+		}
+
 		// Debug Display to identify locations.
 		if ( ( Termageddon_Usercentrics::is_geoip_enabled() || Termageddon_Usercentrics::is_debug_mode_enabled() )
 				&&

@@ -4,7 +4,7 @@ Donate link: https://termageddon.com
 Tags: termageddon, cookie, consent, embed, usercentrics
 Requires at least: 3.0.1
 Tested up to: 6.4.3
-Stable tag: 1.3.9
+Stable tag: 1.4.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -26,11 +26,14 @@ If you wish to place a privacy settings link in the footer or anywhere else, you
 
 == Changelog ==
 
+= 1.4.0 =
+
+-   [ADD] Added ability to disable plugin for troubleshooting to all visitors unless ?enable-usercentrics is added as a query parameter to the URL.
+
 = 1.3.9 =
 
 -   [CHANGE] Removed jQuery as requirement for privacy settings link.
 -   [Change] Enqueued jQuery where required for other implementations to avoid a missing dependency.
-
 
 = 1.3.8 =
 

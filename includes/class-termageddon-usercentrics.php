@@ -341,7 +341,7 @@ class Termageddon_Usercentrics {
 
 
 	/**
-	 * Generate a random string with specified paramaters
+	 * Generate a random string with specified parameters
 	 *
 	 * @param int   $length The length of string to generate.
 	 * @param array $options The various options to pass in. 'type' is a valid option.
@@ -741,7 +741,7 @@ class Termageddon_Usercentrics {
 
 
 	/**
-	 * Returns whether debug mode is enabled via the query paramater
+	 * Returns whether debug mode is enabled via the query parameter
 	 *
 	 * @return bool
 	 */
@@ -749,10 +749,24 @@ class Termageddon_Usercentrics {
 		return ( get_option( 'termageddon_usercentrics_location_debug', false ) ? true : false );
 
 	}
+	
+	
+	/**
+	 * Returns whether disabled for troubleshooting mode is enabled and not in the query params
+	 *
+	 * @return bool
+	 */
+	public static function is_disabled_for_troubleshooting() {
+		$enabled = ( get_option( 'termageddon_usercentrics_disable_troubleshooting', false ) ? true : false );
+
+		if ($enabled && !isset($_GET['enable-usercentrics'])) return true;
+		return false;
+
+	}
 
 
 	/**
-	 * Returns whether debug mode is enabled via the query paramater
+	 * Returns whether debug mode is enabled via the query parameter
 	 *
 	 * @return bool
 	 */
@@ -763,7 +777,7 @@ class Termageddon_Usercentrics {
 
 
 	/**
-	 * Returns whether debug mode is enabled via the query paramater
+	 * Returns whether debug mode is enabled via the query parameter
 	 *
 	 * @return bool
 	 */
