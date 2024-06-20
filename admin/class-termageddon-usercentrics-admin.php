@@ -504,7 +504,7 @@ class Termageddon_Usercentrics_Admin {
 			'termageddon_usercentrics_section_settings', // section ID.
 			array(
 				'label_for'   => 'termageddon_usercentrics_disable_troubleshooting',
-				'description' => __( 'When enabled, this feature allows you to disable the consent tool for all site visitors, however by adding <code>?enable-usercentrics</code> to the end of a URL, the consent tool will load, allowing you to troubleshoot any issues (or to reach out to Termageddon support to help assist with troubleshooting)', 'termageddon-usercentrics' ),
+				'description' => __( 'When enabled, this feature allows you to turn off the consent tool for all site visitors, however by adding <code>?enable-usercentrics</code> to the end of a URL, the consent tool will load, allowing you to troubleshoot any issues (or to reach out to Termageddon support to help assist with troubleshooting)', 'termageddon-usercentrics' ),
 			)
 		);
 
