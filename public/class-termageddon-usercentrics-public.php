@@ -93,6 +93,7 @@ class Termageddon_Usercentrics_Public {
 
 		// Check for requirement of needing jQuery.
 		if ( Termageddon_Usercentrics::is_integration_enabled( 'divi_video' )
+		  || Termageddon_Usercentrics::is_integration_enabled( 'elementor_video' )
 		  || Termageddon_Usercentrics::should_use_alternate_psl()
 		) {
 			wp_enqueue_script( 'jquery' );
@@ -232,6 +233,16 @@ window.addEventListener(\'load\', function () {
 	jQuery(\'div.et_pb_video_overlay_hover\').on(\'click\', function(e) {
 		jQuery(this).closest(\'div.et_pb_video_overlay\').hide()
 	}).find(\'a.et_pb_video_play\').attr(\'href\', \'javascript:void(0)\')
+	})
+</script>';
+		}
+
+		// Elementor Video Player Integration Javascript.
+		if ( Termageddon_Usercentrics::is_integration_enabled( 'elementor_video' ) ) {
+			$script .= '<script type="application/javascript" id="uc-integration-elementor-video">
+window.addEventListener(\'load\', function () {
+	jQuery(\'.pp-media-overlay\').on(\'click\', function(e) {
+		jQuery(this).hide()
 	})
 </script>';
 		}
