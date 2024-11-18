@@ -164,7 +164,7 @@ class Termageddon_Usercentrics_Public {
 		<script id="termageddon-psl-alternate-js">
 			(function($) {
 				$(document).ready(function() {
-					jQuery('a#usercentrics-psl').each(function() {
+					jQuery('a#usercentrics-psl,.usercentrics-psl a').each(function() {
 						let newElem = jQuery(`<?php echo do_shortcode( '[uc-privacysettings]' ); ?>`);
 						if (!["","Privacy Settings"].includes(jQuery(this).text())) newElem.text(jQuery(this).text())
 						jQuery(this).replaceWith(newElem);
