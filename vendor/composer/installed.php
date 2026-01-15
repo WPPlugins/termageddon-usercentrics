@@ -3,7 +3,7 @@
         'name' => 'termageddon/termageddon-usercentrics',
         'pretty_version' => 'dev-main',
         'version' => 'dev-main',
-        'reference' => 'ee148d51d56ea2463f597ea793a1d737dec37269',
+        'reference' => '982b3ac7ca467d3780878efd813a931029676c09',
         'type' => 'library',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -49,7 +49,7 @@
         'termageddon/termageddon-usercentrics' => array(
             'pretty_version' => 'dev-main',
             'version' => 'dev-main',
-            'reference' => 'ee148d51d56ea2463f597ea793a1d737dec37269',
+            'reference' => '982b3ac7ca467d3780878efd813a931029676c09',
             'type' => 'library',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),

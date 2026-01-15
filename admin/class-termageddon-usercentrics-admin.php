@@ -492,7 +492,9 @@ class Termageddon_Usercentrics_Admin {
 			array(
 				'name'        => __( 'Manual Script Controller', 'termageddon-usercentrics' ),
 				'tags' => $this->mark_as_beta(),
-				'description' => __( 'This feature helps add the', 'termageddon-usercentrics' )
+				'description' => '<a href="https://termageddon.freshdesk.com/support/solutions/articles/66000533992-manual-script-controller-feature-wordpress-plugin-" target="_blank">'.__( 'See video documentation here', 'termageddon-usercentrics' ). '</a> ' .
+				__( 'on how to use this feature. ', 'termageddon-usercentrics' ) . 
+				__( 'This feature helps add the', 'termageddon-usercentrics' )
 				.' <a href="https://termageddon.freshdesk.com/support/solutions/articles/66000529802-embedding-the-cookie-consent-solution-and-cookie-policy#:~:text=for%20simplicity%20purposes.-,Manual%20script%20control,-%2D%20You%20can%20also" target="_blank">'.__( 'manual control snippet', 'termageddon-usercentrics' ).'</a> '
 				.__( 'into third party scripts (Google Analytics, Facebook Pixel, LinkedIn Insights Tag, etc.), which can help ensure that consent is obtained first prior to the script loading.', 'termageddon-usercentrics' )
 				.'<br/><br/>'
@@ -743,20 +745,20 @@ class Termageddon_Usercentrics_Admin {
 
 		// Disable Usercentrics Auto-blocking script
 		add_settings_field(
-			'termageddon_usercentrics_manual_script_control',
-			__( 'Disable Usercentrics Auto-blocking script', 'termageddon-usercentrics' ),
-			array( &$this, 'manual_script_control_html' ), // function which prints the field.
+			'termageddon_usercentrics_disable_auto_blocker',
+			__( 'Disable Usercentrics Auto-blocking script', 'termageddon-usercentrics' ).$this->mark_as_beta(),
+			array( &$this, 'auto_blocker_html' ), // function which prints the field.
 			'termageddon-usercentrics', // page slug.
 			'termageddon_usercentrics_section_settings', // section ID.
 			array(
-				'label_for'   => 'termageddon_usercentrics_manual_script_control',
+				'label_for'   => 'termageddon_usercentrics_disable_auto_blocker',
 				'description' => __( 'By updating all external scripts to use the <a href="https://termageddon.freshdesk.com/support/solutions/articles/66000529802-embedding-the-cookie-consent-solution-and-cookie-policy#:~:text=for%20simplicity%20purposes.-,Manual%20script%20control,-%2D%20You%20can%20also" target="_blank">manual script controller</a>, you can disable usercentrics block script which will improve site-loading performance and improve reliability. Once enabled, please ensure you <a href="https://termageddon.freshdesk.com/support/solutions/articles/66000529802-embedding-the-cookie-consent-solution-and-cookie-policy" target="_blank">validate</a> that any external services are working as expected.', 'termageddon-usercentrics' ),
 			)
 		);
 
 		register_setting(
 			'termageddon_usercentrics_settings', // settings group name.
-			'termageddon_usercentrics_manual_script_control', // option name.
+			'termageddon_usercentrics_disable_auto_blocker', // option name.
 			'' // sanitization function.
 		);
 
@@ -1361,8 +1363,8 @@ class Termageddon_Usercentrics_Admin {
 	 * @param array $args The arguments provided by the add_settings_field() method.
 	 * @return void
 	 */
-	public function manual_script_control_html( array $args ) {
-		self::generate_checkbox( 'manual_script_control', '', $args );
+	public function auto_blocker_html( array $args ) {
+		self::generate_checkbox( 'auto_blocker', 'disable', $args );
 	}
 
 	/**
@@ -1516,7 +1518,7 @@ class Termageddon_Usercentrics_Admin {
 		'</p>';
 
 		echo '<p>' .
-			esc_html__( 'Not sure what to select? Review', 'termageddon-usercentrics' ) . ' <a href="https://termageddon.freshdesk.com/support/solutions/articles/66000530091-how-to-activate-the-cookie-policy-and-consent-solution" target="_blank">' . esc_html__( 'this article', 'termageddon-usercentrics' ) . '</a> ' . esc_html__( 'along with page 1 of your Privacy Policy questionnaire within ', 'termageddon-usercentrics' ) . '<a href="https://policies.termageddon.com/home" target="_blank">policies.termageddon.com</a>.' .
+			esc_html__( 'Not sure what to select? Review', 'termageddon-usercentrics' ) . ' <a href="https://termageddon.freshdesk.com/support/solutions/articles/66000530091-how-to-activate-the-cookie-policy-and-consent-solution" target="_blank">' . esc_html__( 'this article', 'termageddon-usercentrics' ) . '</a> ' . esc_html__( 'along with page 1 of your Privacy Policy questionnaire within ', 'termageddon-usercentrics' ) . '<a href="https://policies.termageddon.com/" target="_blank">policies.termageddon.com</a>.' .
 		'</p>';
 
 			echo '

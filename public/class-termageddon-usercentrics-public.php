@@ -343,7 +343,7 @@ class Termageddon_Usercentrics_Public {
 
 		if ( $settings_id && $should_enqueue_scripts ) {
 			// Only enqueue the auto-blocking script if manual control is disabled
-			if ( ! Termageddon_Usercentrics::is_manual_script_control_enabled() ) {
+			if ( ! Termageddon_Usercentrics::is_auto_blocker_disabled() ) {
 				wp_enqueue_script( $this->plugin_name . '-scripts', '//privacy-proxy.usercentrics.eu/latest/uc-block.bundle.js', array(), $this->version, false );
 				// note: this URL is placed here to "play by the rules"... but it doesn't actually do anything.
 				// the whole thing will be overwritten by the script_loader_tag filter.

@@ -645,7 +645,7 @@ class Termageddon_Usercentrics {
 		$embed_version        = self::get_embed_script_version();
 		$loader_url           = ( 'v2' === $embed_version ) ? '//app.usercentrics.eu/browser-ui/latest/loader.js' : '//web.cmp.usercentrics.eu/ui/loader.js';
 		$translations_url     = self::get_translations_url();
-		$use_manual_control   = self::is_manual_script_control_enabled();
+		$use_manual_control   = self::is_auto_blocker_disabled();
 
 		$new_embed_code  = '<link rel="preconnect" href="//privacy-proxy.usercentrics.eu">' . PHP_EOL;
 		
@@ -1597,8 +1597,8 @@ class Termageddon_Usercentrics {
 	 *
 	 * @return bool True if manual script control should be used, false otherwise
 	 */
-	public static function is_manual_script_control_enabled(): bool {
-		return get_option( 'termageddon_usercentrics_manual_script_control', false ) ? true : false;
+	public static function is_auto_blocker_disabled(): bool {
+		return get_option( 'termageddon_usercentrics_disable_auto_blocker', false ) ? true : false;
 	}
 
 	/**
