@@ -1,10 +1,10 @@
-=== Termageddon: Cookie Consent & Privacy Compliance ===
+=== Termageddon - for 3rd party cmp ===
 Contributors: termageddon, dintriglia
 Tags: cookie consent, privacy, GDPR, CCPA, CPRA, CIPA, usercentrics, geolocation, compliance
 Requires at least: 5.0
-Tested up to: 7.0
+Tested up to: 7.1
 Requires PHP: 7.2
-Stable tag: 1.11.0
+Stable tag: 1.14.7
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -35,6 +35,9 @@ Termageddon’s Auto-updating website policies and consent solution supports maj
   * California - CPRA, CalOPPA & CIPA
   * Colorado - CPA
   * Connecticut - CTDPA
+  * Florida
+  * Montana - MCDPA
+  * New Jersey - NJDPA
   * Oregon - OCPA
   * Texas - TDPSA
   * Utah - UCPA
@@ -44,8 +47,8 @@ Termageddon’s Auto-updating website policies and consent solution supports maj
 ### 🚀 Key Features
 
 #### Smart Geolocation Targeting
-* **MaxMind GeoLite2 Integration**: Accurate IP-based location detection
-* **AJAX Mode**: Maintain site caching while ensuring accurate geolocation
+* **Termageddon Hosted Geolocation**: Browser-side location detection through `geo.termageddon.com` without storing a large database on your WordPress server
+* **Cache Compatible**: Maintain full-page caching while accurately applying your configured region rules
 * **Cookie Optimization**: Reduce server load with intelligent cookie-based location caching
 * **Debug Mode**: Test and troubleshoot geolocation with built-in debugging tools
 
@@ -93,14 +96,15 @@ Place privacy settings links anywhere on your site with the powerful shortcode:
 #### Performance Optimization
 * **CDN Configuration**: Optional CDN bypass for translations
 * **Priority Control**: Adjust script loading priority for optimal performance
+* **Preconnect Control**: Optionally remove the Usercentrics preconnect and preload links while keeping the consent scripts active
 * **Cache Compatibility**: Full support for popular caching plugins
 * **Troubleshooting Mode**: Disable for all users except when using `?enable-usercentrics`
 
 ### 🛡️ Privacy & Data Protection
 
-**Important Privacy Notice**: When GeoIP is enabled, IP addresses are collected solely for determining appropriate consent requirements based on visitor location. A session cookie is created to improve performance on subsequent page loads. 
+**Important Privacy Notice**: When GeoIP is enabled, a visitor’s browser requests location information from `geo.termageddon.com` so the plugin can determine the appropriate consent experience. The hosted service returns country, region, and city information. The plugin stores that location result in a first-party browser cookie for up to 365 days and stores its show-or-hide decision in a session cookie.
 
-**Data Minimization**: All location data is processed temporarily and not stored permanently. Users can opt out by keeping all GeoIP checkboxes unchecked (default setting).
+**Data Minimization**: Location data is used only to apply the region selections configured in this plugin. If hosted geolocation cannot be reached, the consent widget is shown by default.
 
 **Compliance First**: Ensure you are in compliance with all applicable privacy laws before installing this plugin or any tracking technologies.
 
@@ -138,7 +142,7 @@ Yes, this plugin requires a Termageddon license which includes the consent solut
 
 = How does geolocation work? =
 
-The plugin uses MaxMind's GeoLite2 database to detect visitor locations based on IP addresses. Consent banners are shown only to visitors in jurisdictions that require them, improving user experience for others.
+The plugin uses Termageddon Hosted Geolocation at `geo.termageddon.com`. The lookup runs in the visitor’s browser, and the plugin applies your existing country and state selections without requiring a local geolocation database. If the hosted service cannot be reached, the consent banner is shown by default. Upgrades automatically clean up files, scheduled events, and settings from the retired on-device implementation.
 
 = Can I customize the appearance of the consent banner? =
 
@@ -166,7 +170,7 @@ Yes, comprehensive support is available through our dedicated support portal at 
 
 = Where do I report security bugs found in this plugin? =
 
-Please report security bugs found in the source code of the Termageddon: Cookie Consent & Privacy Compliance plugin through the [Patchstack Vulnerability Disclosure  Program](https://patchstack.com/database/vdp/ca044124-3ff0-4caf-940d-678b3896e0b4). The Patchstack team will assist you with verification, CVE assignment, and notify the developers of this plugin. You can also reach out to our support team for additional assistance and guidance.
+Please report security bugs found in the Termageddon - for 3rd party cmp plugin or ask security-related questions by contacting Termageddon at [support@termageddon.com](mailto:support@termageddon.com).
 
 == Screenshots ==
 
@@ -187,6 +191,87 @@ For comprehensive support and assistance:
 * **Developer Resources**: Access our developer documentation for advanced customizations
 
 == Changelog ==
+
+= 1.14.7 =
+
+**🐛 Bug Fixes:**
+* Fix: Manual Script Control snippets after a <noscript> block no longer disappear on WordPress 7.2. <noscript> blocks are now stripped automatically, and a warning is shown when one is added.
+
+= 1.14.6 =
+
+**🔧 Improvements:**
+* Renamed plugin to 'Termageddon - for 3rd party cmp'.
+* Added cleanup of legacy MaxMind geolocation files, options, and scheduled tasks when uninstalling the plugin.
+* Added an informational notice in geolocation settings directing users to review geolocation settings in the Termageddon app.
+
+= 1.14.5 =
+
+**🐛 Bug Fixes:**
+* Corrected the security FAQ to direct security bug reports and security-related questions to Termageddon at support@termageddon.com.
+
+= 1.14.4 =
+
+**🔧 Improvements:**
+* Removed the outdated "Not sure what to select?" help link from the geolocation region selector.
+
+= 1.14.3 =
+
+**🐛 Bug Fixes:**
+* Fixed the Gravity Forms reCAPTCHA consent blocker to support Enterprise checkbox fields and score-based v3 forms.
+* Improved score-based v3 forms by displaying the consent message above the submit button while keeping form fields visible. The message stays in the form layout and does not duplicate when forms reload dynamically.
+
+**🔧 Improvements:**
+* Updated WordPress compatibility metadata for WordPress 7.1.
+
+= 1.14.2 =
+
+**🐛 Bug Fixes:**
+* Fixed HubSpot Forms so embedded forms load after visitors accept HubSpot Forms in the consent overlay, instead of remaining blocked behind the separate HubSpot service.
+* Fixed the `?termageddon-usercentrics-debug=` location override so it works on cached pages and no longer causes a static front page to show the blog index.
+
+= 1.14.1 =
+
+**🐛 Bug Fixes:**
+* Fixed Jetpack Stats compatibility so its scripts remain blocked until visitors consent to the Jetpack service in Usercentrics.
+
+= 1.14.0 =
+
+**✨ New Features:**
+* Added New Jersey (NJDPA) and Montana (MCDPA) as hosted geolocation region options.
+
+**🐛 Bug Fixes:**
+* Fixed Manual Script Controller scripts, including Google Analytics 4, so Usercentrics' Smart Data Protector does not re-block them under a different service after consent.
+* Fixed the Usercentrics consent interface and manually controlled scripts not loading when manual script control was combined with the `wp_enqueue_scripts` injection method.
+
+**🔧 Improvements:**
+* Removed the retired MaxMind geolocation implementation and its Composer dependencies. Termageddon Hosted Geolocation is now the sole implementation.
+* Added automatic upgrade cleanup for the complete retired MaxMind directory, scheduled events, options, and migration metadata, including retry handling for skipped or incomplete upgrades.
+
+= 1.13.0 =
+
+**✨ New Features:**
+* Added a "Remove preconnect links" setting that omits the Usercentrics preconnect and preload `<link>` elements without disabling the consent scripts.
+
+**🐛 Bug Fixes:**
+* Added AddToAny compatibility to prevent its sharing scripts from running before visitors consent to the AddToAny service in Usercentrics.
+* Added Jetpack compatibility to prevent its tracking scripts from running before visitors consent to the Jetpack service in Usercentrics.
+* Fixed Ultimate Addons for Beaver Builder YouTube videos opened in a modal so visitors who deny consent see the Usercentrics blocker instead of the video.
+
+**🔧 Improvements:**
+* Migrated existing installations to Termageddon Hosted Geolocation while preserving all existing geolocation and region selections.
+* Added a temporary legacy MaxMind fallback in Geolocation Settings. The fallback is validated before activation and ends automatically on August 20, 2026 at 00:00 UTC.
+* Added automatic MaxMind database and cron cleanup, cutoff enforcement, and administrator migration guidance.
+
+= 1.12.0 =
+
+**✨ New Features:**
+* Added Florida as a geolocation region option, with guidance explaining when to display the consent tool to Florida visitors.
+* Added a beta Gravity Forms reCAPTCHA integration that displays the Usercentrics blocker until visitors consent to reCAPTCHA.
+
+**🔧 Improvements:**
+* Improved the Meta for WooCommerce integration to hold Facebook Pixel signals and cookies until a visitor consents, then release them when consent is granted.
+* Updated Meta for WooCommerce compatibility settings and guidance to make consent-based blocking easier to configure and test.
+* Graduated the Manual Script Controller from beta.
 
 = 1.11.0 =
 
@@ -624,6 +709,12 @@ For comprehensive support and assistance:
 * Basic consent delivery system
 
 == Upgrade Notice ==
+
+= 1.14.7 =
+Fixes Manual Script Control snippets disappearing after a <noscript> block on WordPress 7.2.
+
+= 1.14.6 =
+The plugin is now named 'Termageddon - for 3rd party cmp'.
 
 = 1.7.0 =
 Significant update with advanced configuration options for provider management and auto-refresh capabilities. Enhanced admin interface organization.

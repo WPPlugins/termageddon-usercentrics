@@ -340,3 +340,9 @@ textarea.select2-search__field {
 .termageddon-snippet-accordion-content:not(.collapsed) {
 	display: block !important;
 }
+
+/* WordPress 7.2 noscript warning, directly under the snippet textarea. */
+.termageddon-script-snippet-row .termageddon-noscript-warning.notice.inline {
+	display: block;
+	margin: 8px 0 0;
+}

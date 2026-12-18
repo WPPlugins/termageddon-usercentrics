@@ -2,8 +2,8 @@
 /**
  * Geolocation API integration for Termageddon Usercentrics.
  *
- * Encapsulates the hosted-API path that replaces the on-device MaxMind database.
- * When enabled, the visitor's browser fetches `https://geo.termageddon.com` and
+ * Encapsulates the hosted geolocation API. The visitor's browser fetches
+ * `https://geo.termageddon.com` and
  * caches the result client-side; the show/hide decision is made entirely in JS.
  *
  * @link       https://termageddon.com
@@ -49,7 +49,10 @@ class Termageddon_Usercentrics_Geo_Api {
 		'colorado'    => 'CO',
 		'connecticut' => 'CT',
 		'delaware'    => 'DE',
+		'florida'     => 'FL',
 		'indiana'     => 'IN',
+		'montana'     => 'MT',
+		'new_jersey'  => 'NJ',
 		'oregon'      => 'OR',
 		'texas'       => 'TX',
 		'utah'        => 'UT',
@@ -71,8 +74,6 @@ class Termageddon_Usercentrics_Geo_Api {
 
 	/**
 	 * Debug-override key → mock geo payload, used when `?termageddon-usercentrics-debug=<key>` is set.
-	 *
-	 * Mirrors the IP-based test fixtures in the legacy MaxMind path.
 	 *
 	 * @var array<string,array{country:string,region_code:?string,city:?string}>
 	 */
@@ -122,16 +123,17 @@ class Termageddon_Usercentrics_Geo_Api {
 			'region_code' => 'ENG',
 			'city'        => 'London',
 		),
+		'montana'    => array(
+			'country'     => 'US',
+			'region_code' => 'MT',
+			'city'        => 'Helena',
+		),
+		'new_jersey' => array(
+			'country'     => 'US',
+			'region_code' => 'NJ',
+			'city'        => 'Trenton',
+		),
 	);
-
-	/**
-	 * Is the new geolocation service opted into?
-	 *
-	 * @return bool
-	 */
-	public static function is_enabled(): bool {
-		return (bool) get_option( 'termageddon_use_geo_api', false );
-	}
 
 	/**
 	 * Resolve the API key, allowing override via filter.
@@ -167,16 +169,17 @@ class Termageddon_Usercentrics_Geo_Api {
 		}
 
 		$payload = array(
-			'use_geo_api'  => 'true',
 			'geo_api_url'  => self::API_URL,
 			'geo_api_key'  => self::get_api_key(),
 			'geo_locations' => $locations,
+			// The `?termageddon-usercentrics-debug=<key>` override is resolved
+			// client-side against this map. Resolving it server-side (via
+			// get_query_var) breaks under full-page caching: the localized
+			// object is baked into the cached HTML, so testers get a page
+			// rendered without their parameter — or worse, a page cached with
+			// an override serves simulated geolocation to every visitor.
+			'geo_debug_fixtures' => self::DEBUG_FIXTURES,
 		);
-
-		$debug_key = (string) get_query_var( 'termageddon-usercentrics-debug' );
-		if ( '' !== $debug_key && isset( self::DEBUG_FIXTURES[ $debug_key ] ) ) {
-			$payload['geo_debug_override'] = self::DEBUG_FIXTURES[ $debug_key ];
-		}
 
 		return $payload;
 	}

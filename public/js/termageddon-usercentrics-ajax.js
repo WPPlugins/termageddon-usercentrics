@@ -1,11 +1,12 @@
 const tuCookieHideName = "tu-geoip-hide";
 const tuCookieLocationName = "tu-geoip-location";
+const tuCookieModeName = "tu-geoip-mode";
 const tuDebug = termageddon_usercentrics_obj.debug === "true";
 const tuPSLHide = termageddon_usercentrics_obj["psl_hide"] === "true";
-const tuUseGeoApi = termageddon_usercentrics_obj.use_geo_api === "true";
+const tuGeoMode = "hosted";
 const tuToggle = "div#usercentrics-root,aside#usercentrics-cmp-ui";
 
-if (tuDebug) console.log("UC: AJAX script initialized");
+if (tuDebug) console.log("UC: Hosted geolocation script initialized");
 
 window.addEventListener("UC_UI_INITIALIZED", function () {
 	const getCookie = (name) => {
@@ -31,6 +32,10 @@ window.addEventListener("UC_UI_INITIALIZED", function () {
 		}
 		document.cookie = name + "=" + (value || "") + expires + "; path=/";
 	};
+
+	// Remove cookies created by the retired server-side implementation.
+	setCookie("tu-geoip", "", -1);
+	setCookie("tu-geoip-ajax", "", -1);
 
 	const showElements = (selector) => {
 		document.querySelectorAll(selector).forEach((el) => el.style.display = "");
@@ -80,24 +85,42 @@ window.addEventListener("UC_UI_INITIALIZED", function () {
 	const query_hide =
 		getQueryParams("enable-usercentrics") === "" ? true : false;
 
+	// The ?termageddon-usercentrics-debug=<location> override is resolved
+	// here in the browser, against the fixture map in the localized object,
+	// so it keeps working when full-page caching serves HTML that was
+	// rendered without the parameter. It must also beat the cached decision
+	// cookie, otherwise the parameter silently does nothing for any visitor
+	// who already has one from a previous visit.
+	const debugKey = getQueryParams("termageddon-usercentrics-debug");
+	const debugFixtures = termageddon_usercentrics_obj.geo_debug_fixtures || {};
+	const debugOverride = debugKey ? debugFixtures[debugKey] : null;
+	const hasDebugOverride = !!(debugOverride && typeof debugOverride === "object");
+	if (debugKey && !hasDebugOverride)
+		console.warn(
+			"UC: Unknown debug location '" + debugKey + "'. Valid keys:",
+			Object.keys(debugFixtures)
+		);
+
 	//Check for local cookie to use instead of calling.
 	const cookie_hide = getCookie(tuCookieHideName);
-	if (cookie_hide != null && !tuDebug) {
-		if (tuDebug)
-			console.log(
-				"UC: Cookie found.",
-				(cookie_hide ? "Showing" : "Hiding") + " Usercentrics"
-			);
+	const cookie_mode = getCookie(tuCookieModeName);
+	if (
+		cookie_hide != null &&
+		cookie_mode === tuGeoMode &&
+		!tuDebug &&
+		!hasDebugOverride
+	) {
 		updateCookieConsent(cookie_hide === "true");
 		return;
 	}
 
-	// =========================================================================
-	// New hosted geolocation service (browser-side fetch + client-side decision).
-	// Bypasses admin-ajax entirely.
-	// =========================================================================
-	if (tuUseGeoApi) {
-		const finishWithGeoData = (geoData, persistLocationCookie) => {
+	// Hosted geolocation uses a browser-side fetch and client-side decision.
+	{
+		const finishWithGeoData = (
+			geoData,
+			persistLocationCookie,
+			persistDecisionCookie
+		) => {
 			if (persistLocationCookie) {
 				setCookie(tuCookieLocationName, JSON.stringify(geoData), 365);
 			}
@@ -125,25 +148,29 @@ window.addEventListener("UC_UI_INITIALIZED", function () {
 				});
 			}
 
-			setCookie(tuCookieHideName, decision.hide ? "true" : "false");
+			if (persistDecisionCookie) {
+				setCookie(tuCookieHideName, decision.hide ? "true" : "false");
+				setCookie(tuCookieModeName, tuGeoMode);
+			}
 			updateCookieConsent(decision.hide);
 		};
 
-		// 1. Debug override always wins, and never persists.
-		const debugOverride = termageddon_usercentrics_obj.geo_debug_override;
-		if (debugOverride && typeof debugOverride === "object") {
-			if (tuDebug) console.log("UC: Using geo debug override", debugOverride);
-			return finishWithGeoData(debugOverride, false);
+		// 1. Debug override always wins, and never persists — neither the
+		// location cookie nor the decision cookie, so a debug visit cannot
+		// leak a simulated outcome into subsequent real visits.
+		if (hasDebugOverride) {
+			console.log("UC: Using geo debug override", debugOverride);
+			return finishWithGeoData(debugOverride, false, false);
 		}
 
 		// 2. Cached location cookie? Use it (unless debug mode forces a refresh).
 		const locationCookie = getCookie(tuCookieLocationName);
-		if (locationCookie && !tuDebug) {
+		if (locationCookie && cookie_mode === tuGeoMode && !tuDebug) {
 			try {
 				const cached = JSON.parse(decodeURIComponent(locationCookie));
 				if (cached && typeof cached === "object" && cached.country) {
 					if (tuDebug) console.log("UC: Using cached geo cookie", cached);
-					return finishWithGeoData(cached, false);
+					return finishWithGeoData(cached, false, true);
 				}
 			} catch (e) {
 				if (tuDebug)
@@ -170,7 +197,7 @@ window.addEventListener("UC_UI_INITIALIZED", function () {
 					region_code: data.region_code || null,
 					city: data.city || null,
 				};
-				finishWithGeoData(geoData, true);
+				finishWithGeoData(geoData, true, true);
 			})
 			.catch((err) => {
 				console.error(
@@ -182,87 +209,6 @@ window.addEventListener("UC_UI_INITIALIZED", function () {
 		return;
 	}
 
-	// =========================================================================
-	// Legacy MaxMind path: POST to admin-ajax, server decides hide/show.
-	// =========================================================================
-	if (tuDebug) console.log("UC: Making AJAX Call");
-
-	// Build form data for POST request.
-	var formData = new FormData();
-	formData.append("action", "uc_geolocation_lookup");
-	formData.append("nonce", termageddon_usercentrics_obj.nonce);
-
-	if (typeof termageddon_usercentrics_obj.location !== "undefined")
-		formData.append("location", termageddon_usercentrics_obj.location);
-
-	fetch(termageddon_usercentrics_obj.ajax_url, {
-		method: "POST",
-		credentials: "same-origin",
-		body: formData,
-	})
-		.then(function (res) {
-			if (!res.ok) throw new Error("HTTP " + res.status);
-			return res.json();
-		})
-		.then(function (response) {
-			if (!response.success)
-				return console.error(
-					"Unable to lookup location.",
-					response.message || ""
-				);
-
-			if (!response.data)
-				return console.error(
-					"Location data was not provided.",
-					response.data
-				);
-
-			const data = response.data;
-
-			// Output debug message to console.
-			if (tuDebug) {
-				console.log(
-					"TERMAGEDDON USERCENTRICS (AJAX)" +
-						"\n" +
-						"IP Address: " +
-						data.ipAddress +
-						"\n" +
-						"City: " +
-						(data.city || "Unknown") +
-						"\n" +
-						"State: " +
-						(data.state || "Unknown") +
-						"\n" +
-						"Country: " +
-						(data.country || "Unknown") +
-						"\n" +
-						"Locations: ",
-					data.locations
-				);
-			}
-
-			if (query_hide) {
-				if (tuDebug)
-					console.log(
-						"UC: Enabling due to query parameter override.",
-						"Showing Usercentrics"
-					);
-				return updateCookieConsent(false);
-			}
-
-			//If you are not supposed to be hiding, show the CMP.
-			setCookie(tuCookieHideName, data.hide ? "true" : "false");
-
-			updateCookieConsent(data.hide);
-		})
-		.catch(function (err) {
-			console.error(
-				"Usercentrics: Invalid response returned. Showing widget as a default.",
-				err
-			);
-
-			updateCookieConsent(false);
-		});
 });
 
 /**

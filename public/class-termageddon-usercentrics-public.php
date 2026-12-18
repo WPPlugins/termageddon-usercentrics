@@ -60,31 +60,15 @@ class Termageddon_Usercentrics_Public {
 	 */
 	public function enqueue_scripts() {
 
-		// Load AJAX Mode scripts.
-		if ( Termageddon_Usercentrics::is_ajax_mode_enabled() ) {
+		// Load hosted geolocation when location-based display is enabled.
+		if ( Termageddon_Usercentrics::is_geoip_enabled() ) {
 			wp_enqueue_script( $this->plugin_name . '_ajax', TERMAGEDDON_COOKIE_URL . 'public/js/termageddon-usercentrics-ajax.min.js', array(), $this->version, false );
 
-			// Load ajax params for nonce.
-			$nonce    = wp_create_nonce( $this->plugin_name . '_ajax_nonce' );
-			$location = get_query_var( 'termageddon-usercentrics-debug' );
-
 			$data = array(
-				'ajax_url'    => admin_url( 'admin-ajax.php' ),
-				'nonce'       => $nonce,
-				'nonce_title' => $this->plugin_name . '_ajax_nonce',
-				'debug'       => Termageddon_Usercentrics::is_debug_mode_enabled() ? 'true' : 'false',
-				'psl_hide'    => Termageddon_Usercentrics::should_hide_psl() ? 'true' : 'false',
+				'debug'    => Termageddon_Usercentrics::is_debug_mode_enabled() ? 'true' : 'false',
+				'psl_hide' => Termageddon_Usercentrics::should_hide_psl() ? 'true' : 'false',
 			);
-			if ( ! empty( $location ) ) {
-				$data['location'] = $location;
-			}
-
-			// New hosted geolocation service: localize the API URL/key, region-matching rules,
-			// and any debug override. JS uses these to fetch geo, decide hide/show, and cache —
-			// no admin-ajax round-trip needed.
-			if ( Termageddon_Usercentrics_Geo_Api::is_enabled() ) {
-				$data = array_merge( $data, Termageddon_Usercentrics_Geo_Api::build_localization_payload() );
-			}
+			$data = array_merge( $data, Termageddon_Usercentrics_Geo_Api::build_localization_payload() );
 
 			wp_localize_script(
 				$this->plugin_name . '_ajax',
@@ -162,42 +146,6 @@ class Termageddon_Usercentrics_Public {
 	}
 
 	/**
-	 * Display debug information to console if applicable
-	 *
-	 * @return void
-	 */
-	public function debug_display() {
-		if (
-			Termageddon_Usercentrics::is_geoip_enabled() &&
-			Termageddon_Usercentrics::is_debug_mode_enabled() &&
-			! Termageddon_Usercentrics::is_ajax_mode_enabled()
-		) {
-			list('city' => $city, 'state' => $state, 'country' => $country) = Termageddon_Usercentrics::lookup_ip_address();
-
-			// Iterate through locations.
-			$locations = array();
-			foreach ( Termageddon_Usercentrics::get_geolocation_locations() as $loc_key => $loc ) {
-				list ( 'title' => $loc_name ) = $loc;
-				$locations[]                  = 'Located in ' . $loc_name . ': ' . ( Termageddon_Usercentrics::is_located_in( $loc_key ) ? 'Yes' : 'No' );
-			}
-
-			// Output debug message to console.
-			Termageddon_Usercentrics::debug(
-				'IP Address: ' . Termageddon_Usercentrics::get_processed_ip_address(),
-				'City: ' . ( $city ?? 'Unknown' ),
-				'State: ' . ( $state ?? 'Unknown' ),
-				'Country: ' . ( $country ?? 'Unknown' ),
-				'--',
-				$locations,
-				'--',
-				'Geo-Location Mode?: ' . ( Termageddon_Usercentrics::is_geoip_enabled() ? 'Yes' : 'No' ),
-				'AJAX Mode?: ' . ( Termageddon_Usercentrics::is_ajax_mode_enabled() ? 'Yes' : 'No' )
-			);
-		}
-	}
-
-
-	/**
 	 * Action to allow replacing a broken psl with the fully functional psl.
 	 *
 	 * @return void  */
@@ -265,8 +213,18 @@ class Termageddon_Usercentrics_Public {
 				continue;
 			}
 
-			$script     = trim( $snippet['script'] );
+			$script     = isset( $snippet['script'] ) ? $snippet['script'] : '';
 			$service_id = $snippet['service_id'];
+
+			if ( ! is_string( $script ) ) {
+				continue;
+			}
+
+			// Strip each snippet on its own before concatenation. An unclosed
+			// <noscript> must not consume later snippets, and WordPress 7.2's
+			// wp_kses() discards everything after the first <noscript> start tag.
+			$script = Termageddon_Usercentrics::strip_noscript_blocks( $script );
+			$script = trim( $script );
 
 			// Skip empty scripts
 			if ( empty( $script ) ) {
@@ -311,15 +269,6 @@ class Termageddon_Usercentrics_Public {
 				return;
 			}
 
-			// Track whether the visitor is outside all configured geo-location regions
-			// (non-AJAX mode only). Instead of killing UC entirely (which causes a
-			// script blackout — the auto-blocker blocks 3rd-party scripts but without
-			// the CMP, nothing ever releases them), we let UC load and auto-accept
-			// all consents so scripts still fire and the banner stays hidden.
-			$geo_auto_accept = Termageddon_Usercentrics::is_geoip_enabled()
-				&& ! Termageddon_Usercentrics::is_ajax_mode_enabled()
-				&& Termageddon_Usercentrics::should_hide_due_to_location();
-
 			// don't double output in enqueue mode
 			$should_enqueue_scripts = Termageddon_Usercentrics::get_embed_injection_method() === 'wp_enqueue_scripts';
 			if ( $should_enqueue_scripts && ! $is_enqueue ) {
@@ -336,20 +285,10 @@ class Termageddon_Usercentrics_Public {
 			)
 		);
 
-		// Suppress the consent banner when geo-location determines the visitor doesn't need it.
-		// AJAX mode: suppress initially, then the AJAX script decides whether to show/accept.
-		// Non-AJAX auto-accept: suppress and auto-accept all consents inline so UC-managed
-		// scripts still fire without showing the banner (fixes script blackout for
-		// out-of-region visitors when AJAX mode is off).
-		if ( Termageddon_Usercentrics::is_geoip_enabled() && Termageddon_Usercentrics::is_ajax_mode_enabled() ) {
+		// Suppress initially while the hosted geolocation script decides whether
+		// consent is required for this visitor.
+		if ( Termageddon_Usercentrics::is_geoip_enabled() ) {
 			$script .= '<script type="application/javascript">var UC_UI_SUPPRESS_CMP_DISPLAY = true;</script>';
-		} elseif ( ! empty( $geo_auto_accept ) ) {
-			$script .= '<script type="application/javascript">var UC_UI_SUPPRESS_CMP_DISPLAY = true;</script>';
-			$script .= '<script type="application/javascript">window.addEventListener("UC_UI_INITIALIZED", function() {'
-				. 'if (typeof UC_UI !== "undefined" && !UC_UI.areAllConsentsAccepted()) {'
-				. 'UC_UI.acceptAllConsents().then(function() { UC_UI.closeCMP(); });'
-				. '} else if (typeof UC_UI !== "undefined") { UC_UI.closeCMP(); }'
-				. '});</script>';
 		}
 
 		// Append augmented script snippets
@@ -384,12 +323,14 @@ class Termageddon_Usercentrics_Public {
 		$should_enqueue_scripts = Termageddon_Usercentrics::get_embed_injection_method() === 'wp_enqueue_scripts';
 
 		if ( $settings_id && $should_enqueue_scripts ) {
-			// Only enqueue the auto-blocking script if manual control is disabled
-			if ( ! Termageddon_Usercentrics::is_auto_blocker_disabled() ) {
-				wp_enqueue_script( $this->plugin_name . '-scripts', '//privacy-proxy.usercentrics.eu/latest/uc-block.bundle.js', array(), $this->version, false );
-				// note: this URL is placed here to "play by the rules"... but it doesn't actually do anything.
-				// the whole thing will be overwritten by the script_loader_tag filter.
-			}
+			// The handle must always be registered in enqueue mode, otherwise the
+			// script_loader_tag filter never fires and no embed code is output at all.
+			// The URL is placed here to "play by the rules"... but it doesn't actually do anything:
+			// the whole tag is overwritten by the script_loader_tag filter.
+			$placeholder_src = Termageddon_Usercentrics::is_auto_blocker_disabled()
+				? '//app.usercentrics.eu/browser-ui/latest/loader.js'
+				: '//privacy-proxy.usercentrics.eu/latest/uc-block.bundle.js';
+			wp_enqueue_script( $this->plugin_name . '-scripts', $placeholder_src, array(), $this->version, false );
 		}
 
 		foreach ( Termageddon_Usercentrics::get_integrations() as $integration => $integration_config ) {
@@ -420,48 +361,127 @@ class Termageddon_Usercentrics_Public {
 			// state), but we should be explicit about it.
 			$tag = ( null !== $result ) ? $result : '';
 		}
-		if ( $this->should_gate_hubspot_script( $handle ) ) {
-			$tag = $this->gate_hubspot_script_tag( $tag );
+		$hubspot_service = $this->get_hubspot_service_for_script( $handle );
+		if ( null !== $hubspot_service ) {
+			$tag = $this->gate_hubspot_script_tag( $tag, $hubspot_service );
+		}
+		if ( $this->should_gate_addtoany_script( $handle ) ) {
+			$tag = $this->gate_scripts_for_usercentrics( $tag, 'AddToAny' );
+		}
+		if ( $this->should_gate_jetpack_script( $handle ) ) {
+			$tag = $this->gate_scripts_for_usercentrics( $tag, 'JetPack (WordPress Plugin)' );
+		}
+		if ( $this->should_gate_meta_for_woocommerce_script( $handle ) ) {
+			$tag = $this->gate_meta_for_woocommerce_script_tag( $tag );
 		}
 		return $tag;
 	}
 
 	/**
-	 * Determine whether the current script should be gated for HubSpot consent.
+	 * Determine whether an AddToAny script should be gated for consent.
+	 *
+	 * AddToAny's remote loader is not consistently recognized by the
+	 * Usercentrics Smart Data Protector, so explicitly hand both of the
+	 * plugin's frontend script handles to Usercentrics.
 	 *
 	 * @param string $handle The script handle/ID.
 	 * @return bool
 	 */
-	private function should_gate_hubspot_script( string $handle ): bool {
-		if ( is_admin() || ! Termageddon_Usercentrics::is_integration_enabled( 'hubspot_plugin' ) ) {
+	private function should_gate_addtoany_script( string $handle ): bool {
+		if ( is_admin() || ! Termageddon_Usercentrics::is_integration_enabled( 'addtoany' ) ) {
 			return false;
 		}
 
-		$hubspot_handles = array(
-			'leadin-script-loader-js',
-			'leadin-forms-v2',
-			'leadin-forms-v4',
-			'leadin-meeting',
+		return in_array( $handle, array( 'addtoany-core', 'addtoany-jquery' ), true );
+	}
+
+	/**
+	 * Determine whether the Jetpack tracking script should be gated for consent.
+	 *
+	 * Jetpack's Tracks client loads stats.wp.com/w.js using the jp-tracks
+	 * handle. Usercentrics does not consistently recognize this loader, so
+	 * hand it to the JetPack (WordPress Plugin) service explicitly.
+	 *
+	 * @param string $handle The script handle/ID.
+	 * @return bool
+	 */
+	private function should_gate_jetpack_script( string $handle ): bool {
+		if ( is_admin() || ! Termageddon_Usercentrics::is_integration_enabled( 'jetpack_stats' ) ) {
+			return false;
+		}
+
+		return in_array( $handle, array( 'jp-tracks', 'jetpack-stats' ), true );
+	}
+
+	/**
+	 * Convert every script tag in a WordPress handle to Usercentrics control.
+	 *
+	 * WordPress can combine inline before/after scripts and a remote loader in
+	 * one filtered HTML string, so every script tag must be gated. Existing
+	 * attributes remain unchanged apart from replacing the script type.
+	 * data-uc-untouch keeps the Smart Data Protector from re-blocking the tag
+	 * under its own src-based service detection.
+	 *
+	 * @param string $tag                  Script tag HTML.
+	 * @param string $usercentrics_service Exact Usercentrics service name.
+	 * @return string
+	 */
+	private function gate_scripts_for_usercentrics( string $tag, string $usercentrics_service ): string {
+		$tag = preg_replace( '/\s+type=(["\'])[^"\']*\1/i', '', $tag );
+		$usercentrics_service = esc_attr( $usercentrics_service );
+
+		return preg_replace_callback(
+			'/<script\b/i',
+			static function () use ( $usercentrics_service ) {
+				return '<script type="text/plain" data-usercentrics="' . $usercentrics_service . '" data-uc-untouch';
+			},
+			$tag
+		);
+	}
+
+	/**
+	 * Get the Usercentrics service name that should gate a HubSpot script.
+	 *
+	 * The Smart Data Protector attributes embedded forms (and the consent
+	 * overlay it renders in their place) to the "HubSpot Forms" service, so
+	 * the form loader scripts must be gated by that same service. Gating them
+	 * under the main "HubSpot" service leaves the form unable to render when a
+	 * visitor accepts HubSpot Forms from the overlay, because the loader stays
+	 * blocked behind a second, separate consent.
+	 *
+	 * @param string $handle The script handle/ID.
+	 * @return string|null The service name to gate with, or null to leave the script alone.
+	 */
+	private function get_hubspot_service_for_script( string $handle ): ?string {
+		if ( is_admin() || ! Termageddon_Usercentrics::is_integration_enabled( 'hubspot_plugin' ) ) {
+			return null;
+		}
+
+		$hubspot_services_by_handle = array(
+			'leadin-script-loader-js' => 'HubSpot',
+			'leadin-forms-v2'         => 'HubSpot Forms',
+			'leadin-forms-v4'         => 'HubSpot Forms',
+			'leadin-meeting'          => 'HubSpot',
 		);
 
-		return in_array( $handle, $hubspot_handles, true );
+		return isset( $hubspot_services_by_handle[ $handle ] ) ? $hubspot_services_by_handle[ $handle ] : null;
 	}
 
 	/**
 	 * Convert a HubSpot script tag to a Usercentrics-controlled script.
 	 *
-	 * @param string $tag The script tag HTML.
+	 * @param string $tag                  The script tag HTML.
+	 * @param string $usercentrics_service Exact Usercentrics service name to gate with.
 	 * @return string
 	 */
-	private function gate_hubspot_script_tag( string $tag ): string {
-		$usercentrics_service = 'HubSpot';
-
+	private function gate_hubspot_script_tag( string $tag, string $usercentrics_service ): string {
 		if ( class_exists( 'WP_HTML_Tag_Processor' ) ) {
 			$processor = new WP_HTML_Tag_Processor( $tag );
 
 			if ( $processor->next_tag( 'script' ) ) {
 				$processor->set_attribute( 'type', 'text/plain' );
 				$processor->set_attribute( 'data-usercentrics', $usercentrics_service );
+				$processor->set_attribute( 'data-uc-untouch', true );
 
 				return $processor->get_updated_html();
 			}
@@ -470,7 +490,7 @@ class Termageddon_Usercentrics_Public {
 		$tag = preg_replace( '/\s+type=(["\']).*?\1/i', '', $tag );
 		$tag = preg_replace(
 			'/^<script\b/i',
-			'<script type="text/plain" data-usercentrics="' . esc_attr( $usercentrics_service ) . '"',
+			'<script type="text/plain" data-usercentrics="' . esc_attr( $usercentrics_service ) . '" data-uc-untouch',
 			$tag,
 			1
 		);
@@ -497,6 +517,86 @@ class Termageddon_Usercentrics_Public {
 		$attrs['data-usercentrics'] = 'Facebook Pixel';
 
 		return $attrs;
+	}
+
+	/**
+	 * Prevent Meta for WooCommerce from setting _fbp and _fbc before consent.
+	 *
+	 * @param mixed $held Whether Meta signals are currently held.
+	 * @return bool
+	 */
+	public function hold_meta_for_woocommerce_signals( $held ): bool {
+		if ( Termageddon_Usercentrics::is_integration_enabled( 'meta_for_woocommerce' ) ) {
+			return true;
+		}
+
+		return (bool) $held;
+	}
+
+	/**
+	 * Release Meta for WooCommerce signals when the Facebook Pixel service is consented to.
+	 *
+	 * @return void
+	 */
+	public function release_meta_for_woocommerce_signals() {
+		if ( ! Termageddon_Usercentrics::is_integration_enabled( 'meta_for_woocommerce' ) ) {
+			return;
+		}
+		?>
+		<script>
+		window.addEventListener('ucEvent', function (e) {
+			if (!e.detail || e.detail.type !== 'consent_status') return;
+			var services = e.detail.services || {};
+			var granted = Object.keys(services).some(function (id) {
+				var service = services[id];
+				return service && service.name === 'Facebook Pixel' && service.status === true;
+			});
+			if (window.wcFacebookSignals && typeof window.wcFacebookSignals.setState === 'function') {
+				window.wcFacebookSignals.setState(granted ? 'active' : 'held');
+			}
+		});
+		</script>
+		<?php
+	}
+
+	/**
+	 * Determine whether a Meta for WooCommerce script should be gated for consent.
+	 *
+	 * @param string $handle The script handle/ID.
+	 * @return bool
+	 */
+	private function should_gate_meta_for_woocommerce_script( string $handle ): bool {
+		if ( is_admin() || ! Termageddon_Usercentrics::is_integration_enabled( 'meta_for_woocommerce' ) ) {
+			return false;
+		}
+
+		return in_array(
+			$handle,
+			array(
+				'wc-facebook-pixel-events',
+				'facebook-for-woocommerce-inline',
+				'facebook-capi-param-builder',
+				'wc-facebook-signals',
+			),
+			true
+		);
+	}
+
+	/**
+	 * Convert a Meta for WooCommerce script tag to a Usercentrics-controlled script.
+	 *
+	 * @param string $tag The script tag HTML.
+	 * @return string
+	 */
+	private function gate_meta_for_woocommerce_script_tag( string $tag ): string {
+		$tag = preg_replace( '/\s+type=(["\'])[^"\']*\1/i', '', $tag, 1 );
+
+		return preg_replace(
+			'/^<script\b/i',
+			'<script type="text/plain" data-usercentrics="Facebook Pixel"',
+			$tag,
+			1
+		);
 	}
 
 }

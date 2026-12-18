@@ -41,7 +41,9 @@ jQuery(function ($) {
 		"input#termageddon_usercentrics_toggle_geolocation"
 	);
 
-	let policyToggles = $(".tu-tab-geolocation .tu-toggle-section input");
+	let policyToggles = $(
+		'.tu-tab-geolocation input[id^="termageddon_usercentrics_show_in_"]'
+	);
 
 	if (geolocationToggle.length === 1) {
 		geolocationToggle
@@ -213,6 +215,57 @@ jQuery(function ($) {
 	}
 
 	/**
+	 * Warning text from wp_localize_script. Empty when the localized
+	 * string is missing, so English is not hardcoded here.
+	 * @returns {string}
+	 */
+	function getNoscriptWarningText() {
+		if (
+			typeof termageddonUsercentricsAdmin === "undefined" ||
+			termageddonUsercentricsAdmin === null ||
+			typeof termageddonUsercentricsAdmin.noscriptWarning !== "string"
+		) {
+			return "";
+		}
+		return termageddonUsercentricsAdmin.noscriptWarning;
+	}
+
+	/**
+	 * Show or hide the WordPress 7.2 noscript warning under a snippet textarea.
+	 * @param {jQuery} $textarea
+	 */
+	function updateNoscriptWarning($textarea) {
+		if (!$textarea || !$textarea.length) {
+			return;
+		}
+
+		const hasNoscript = /<noscript/i.test($textarea.val() || "");
+		let $warning = $textarea.siblings(".termageddon-noscript-warning");
+
+		if (!hasNoscript) {
+			$warning.hide();
+			return;
+		}
+
+		const message = getNoscriptWarningText();
+		if (message === "") {
+			$warning.hide();
+			return;
+		}
+
+		if (!$warning.length) {
+			$warning = $("<div>", {
+				class: "notice notice-warning inline termageddon-noscript-warning",
+			});
+			$("<p>").appendTo($warning);
+			$textarea.after($warning);
+		}
+
+		$warning.find("p").text(message);
+		$warning.show();
+	}
+
+	/**
 	 * Update service name in header
 	 * @param {jQuery} $row - The row element
 	 */
@@ -274,9 +327,10 @@ jQuery(function ($) {
 	 * @param {jQuery} $row - The row element
 	 */
 	function initAccordionRow($row) {
-		// Update badge and service name on load
+		// Update badge, service name, and any saved <noscript> warning on load.
 		updateScriptBadge($row);
 		updateServiceName($row);
+		updateNoscriptWarning($row.find(".termageddon-script-textarea"));
 
 		// Set initial caret rotation based on collapsed state
 		const $content = $row.find(".termageddon-snippet-accordion-content");
@@ -331,13 +385,16 @@ jQuery(function ($) {
 		}
 	);
 
-	// Update badge when textarea changes
+	// Update badge and noscript warning when textarea changes.
+	// Delegated so rows added with "+ Add Script Snippet" are included.
+	// input covers typing and paste; change covers other edits.
 	$(document).on(
 		"input.tu change.tu",
 		".termageddon-script-textarea",
 		function () {
 			const $row = $(this).closest(".termageddon-script-snippet-row");
 			updateScriptBadge($row);
+			updateNoscriptWarning($(this));
 		}
 	);
 
@@ -385,9 +442,10 @@ jQuery(function ($) {
 			const $newSelect = $newRow.find(".termageddon-singleselect");
 			initSelect2($newSelect);
 
-			// Update badge and service name
+			// Update badge, service name, and noscript warning
 			updateScriptBadge($newRow);
 			updateServiceName($newRow);
+			updateNoscriptWarning($newRow.find(".termageddon-script-textarea"));
 
 			// Set to expanded state (no collapsed class, ensure visible)
 			const $content = $newRow.find(
